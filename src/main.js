@@ -657,9 +657,10 @@ function renderCategory(catId) {
     });
   });
 
-  // Build 3D scenes for open questions — delay to let DOM settle on re-render
-  requestAnimationFrame(() => {
-    container.querySelectorAll('.q-item.open .q-3d-placeholder').forEach(el => {
+  // Build 3D scenes for open questions
+  setTimeout(() => {
+    const phs = container.querySelectorAll('.q-item.open .q-3d-placeholder');
+    phs.forEach(el => {
       const qid = el.getAttribute('data-qid3d');
       const q = cat.questions.find(x => x.id === qid);
       if (q) {
