@@ -93,16 +93,27 @@ function buildQuestionScene(q) {
   const container = document.createElement('div');
   container.className = 'q-3d-container';
 
+  // Use a hidden offscreen parent to get container dimensions,
+  // with fallbacks in case layout isn't available
+  const tempParent = document.createElement('div');
+  tempParent.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:560px;height:280px';
+  document.body.appendChild(tempParent);
+  tempParent.appendChild(container);
+
+  const w = container.clientWidth || 560;
+  const h = container.clientHeight || 280;
+
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight || 2, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(50, w / h || 2, 0.1, 100);
   camera.position.set(5, 4, 6);
   camera.lookAt(0, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setSize(w, h);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
   container.appendChild(renderer.domElement);
+  document.body.removeChild(tempParent);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
