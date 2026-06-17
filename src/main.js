@@ -1,13 +1,23 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import data from '../benchmark-data.json' with { type: 'json' };
+import snapData from './benchmarks/snap-spatial.json' with { type: 'json' };
+import wmbData from './benchmarks/world-model-bench.json' with { type: 'json' };
+import tdsrData from './benchmarks/3dsrbench.json' with { type: 'json' };
+import snorkelData from './benchmarks/snorkel-spatial.json' with { type: 'json' };
+
+/* ── Benchmark Registry ── */
+const BENCHMARKS = [
+  { id: 'snap',     label: 'Snap Specs',        data: snapData,     color: '#8aba1a' },
+  { id: 'wmb',      label: 'WorldModelBench',    data: wmbData,      color: '#3498db' },
+  { id: 'tdsr',     label: '3DSRBench',          data: tdsrData,     color: '#e74c3c' },
+  { id: 'snorkel',  label: 'SnorkelSpatial',     data: snorkelData,  color: '#9b59b6' },
+];
 
 /* ── App State ── */
 const state = {
+  activeBenchmark: BENCHMARKS[0].id,
   activeCategory: null,
   openQuestion: null,
-  currentModelFilter: null,
-  scenes: {},       // qid -> {scene, camera, renderer, controls, active}
   backgroundScene: null,
   bgCamera: null,
   bgRenderer: null,
@@ -17,14 +27,14 @@ const state = {
 const $app = document.getElementById('app');
 const $threeContainer = document.getElementById('three-canvas');
 
-/* ── Init Background Scene ── */
+const dataOf = () => BENCHMARKS.find(b => b.id === state.activeBenchmark)?.data;
+
+/* ── Init Background Scene ── (unchanged) ── */
 function initBackground() {
   const scene = new THREE.Scene();
-
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(8, 6, 12);
   camera.lookAt(0, 0, 0);
-
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -36,7 +46,6 @@ function initBackground() {
   const icoColor = () => isLight() ? 0xc0c8b0 : 0x1a3a0a;
   const starOp = () => isLight() ? 0.15 : 0.6;
 
-  // Stars
   const starGeo = new THREE.BufferGeometry();
   const starCount = 800;
   const positions = new Float32Array(starCount * 3);
@@ -58,13 +67,11 @@ function initBackground() {
   }));
   scene.add(stars);
 
-  // Grid
   const gridHelper = new THREE.GridHelper(14, 14, gridColor(), gridColor());
   gridHelper.position.y = -2;
   gridHelper.name = 'bg-grid';
   scene.add(gridHelper);
 
-  // Wireframe icosahedron
   const ico = new THREE.Mesh(
     new THREE.IcosahedronGeometry(3, 0),
     new THREE.MeshBasicMaterial({
@@ -81,7 +88,6 @@ function initBackground() {
   window.__updateBgTheme = () => {
     const light = document.body.getAttribute('data-theme') === 'light';
     stars.material.opacity = light ? 0.15 : 0.6;
-    // Replace grid with new colors
     const oldGrid = scene.getObjectByName('bg-grid');
     if (oldGrid) { scene.remove(oldGrid); oldGrid.dispose?.(); }
     const newGrid = new THREE.GridHelper(14, 14, gridColor(), gridColor());
@@ -110,12 +116,10 @@ function initBackground() {
 /* ── Build 3D Vis for a Question ── */
 function buildQuestionScene(q) {
   const isLight = () => document.body.getAttribute('data-theme') === 'light';
-
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 2, 0.1, 100);
   camera.position.set(5, 4, 6);
   camera.lookAt(0, 0, 0);
-
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
@@ -129,148 +133,123 @@ function buildQuestionScene(q) {
   controls.enableZoom = true;
   controls.target.set(0, 0, 0);
 
-  // Grid
   const grid = new THREE.GridHelper(8, 8, 0x1e3a0f, 0x1a2a0a);
   grid.position.y = -0.01;
   scene.add(grid);
-
-  // Light
   const light = new THREE.DirectionalLight(0xffffff, 1);
   light.position.set(5, 10, 7);
   scene.add(light);
   scene.add(new THREE.AmbientLight(0x2a4a1a, 0.6));
 
-  // Add visual elements based on question type
-  const catColor = data.question_types.find(t => t.id === q.type)?.color || '#8aba1a';
+  const data = dataOf();
+  const catColor = data?.question_types?.find(t => t.id === q.type)?.color || '#8aba1a';
   const catColorHex = parseInt(catColor.replace('#', ''), 16);
 
   switch (q.type) {
     case 'coordinate_math':
-    case 'vector_methods': {
-      // Arrow helpers showing vectors/coordinates
-      const origin = new THREE.Vector3(0, 0, 0);
-      const axes = ['x', 'y', 'z'].map((a, i) => {
-        const dir = new THREE.Vector3(i===0?1:0, i===1?1:0, i===2?1:0);
-        const arrow = new THREE.ArrowHelper(dir, origin, 3, [0xff4444, 0x44ff44, 0x4488ff][i], 0.3, 0.15);
-        scene.add(arrow);
-      });
-      // Add some sample points
+    case 'vector_methods':
+    case 'absolute_location':
+    case 'tile_query':
+    case 'absolute_orientation':
+    case 'relative': {
+      new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0,0,0), 3, 0xff4444, 0.3, 0.15);
+      new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 3, 0x44ff44, 0.3, 0.15);
+      new THREE.ArrowHelper(new THREE.Vector3(0,0,1), new THREE.Vector3(0,0,0), 3, 0x4488ff, 0.3, 0.15);
       const ptMat = new THREE.MeshBasicMaterial({ color: catColorHex });
-      const points = [[1.5,1,0], [-1,2,1], [2,-1,0.5], [-1.5,-1,-1], [0,2.5,-1]];
-      points.forEach(p => {
+      [[1.5,1,0],[-1,2,1],[2,-1,0.5],[-1.5,-1,-1],[0,2.5,-1]].forEach(p => {
         const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), ptMat);
         sphere.position.set(p[0], p[1], p[2]);
         scene.add(sphere);
       });
       break;
     }
-    case 'transformations': {
-      // Show rotation gizmo
-      const origin = new THREE.Vector3(0, 0, 0);
-      new THREE.ArrowHelper(new THREE.Vector3(1,0,0), origin, 2.5, 0xff4444, 0.25, 0.12);
-      new THREE.ArrowHelper(new THREE.Vector3(0,1,0), origin, 2.5, 0x44ff44, 0.25, 0.12);
-      new THREE.ArrowHelper(new THREE.Vector3(0,0,1), origin, 2.5, 0x4488ff, 0.25, 0.12);
-      // Rotated coordinate frame
+    case 'transformations':
+    case 'orientation': {
+      new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0,0,0), 2.5, 0xff4444, 0.25, 0.12);
+      new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 2.5, 0x44ff44, 0.25, 0.12);
+      new THREE.ArrowHelper(new THREE.Vector3(0,0,1), new THREE.Vector3(0,0,0), 2.5, 0x4488ff, 0.25, 0.12);
       const group = new THREE.Group();
       group.rotation.x = 0.5;
       group.rotation.y = 0.8;
-      const rLen = 1.5;
       [[1,0,0,0xff4444],[0,1,0,0x44ff44],[0,0,1,0x4488ff]].forEach(([x,y,z,c]) => {
-        const arrow = new THREE.ArrowHelper(new THREE.Vector3(x,y,z), new THREE.Vector3(0,0,0), rLen, c, 0.2, 0.1);
+        const arrow = new THREE.ArrowHelper(new THREE.Vector3(x,y,z), new THREE.Vector3(0,0,0), 1.5, c, 0.2, 0.1);
         group.add(arrow);
       });
       scene.add(group);
       break;
     }
-    case 'constraint_satisfaction': {
-      // Bounding box with objects
+    case 'constraint_satisfaction':
+    case 'height':
+    case 'location': {
       const boxSize = 5;
       const boxGeo = new THREE.BoxGeometry(boxSize, boxSize, boxSize);
-      const boxEdges = new THREE.EdgesGeometry(boxGeo);
-      const boxLine = new THREE.LineSegments(boxEdges, new THREE.LineBasicMaterial({ color: 0x1e3a0f, transparent: true, opacity: 0.5 }));
+      const boxLine = new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), new THREE.LineBasicMaterial({ color: 0x1e3a0f, transparent: true, opacity: 0.5 }));
       scene.add(boxLine);
-      // Random packed spheres
       const cols = [0x2ecc71, 0x3498db, 0xf1c40f, 0xe74c3c];
       for (let i = 0; i < 5; i++) {
-        const sphere = new THREE.Mesh(
-          new THREE.SphereGeometry(0.4, 12, 12),
-          new THREE.MeshStandardMaterial({ color: cols[i % cols.length], transparent: true, opacity: 0.7, wireframe: false })
-        );
-        sphere.position.set(
-          (Math.random() - 0.5) * 3,
-          (Math.random() - 0.5) * 3,
-          (Math.random() - 0.5) * 3
-        );
+        const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), new THREE.MeshStandardMaterial({ color: cols[i % cols.length], transparent: true, opacity: 0.7 }));
+        sphere.position.set((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3);
         scene.add(sphere);
       }
       break;
     }
-    case 'spatial_arrangement': {
-      // Show a grid layout with items
+    case 'spatial_arrangement':
+    case 'multi_object': {
       const gridHelper2 = new THREE.GridHelper(6, 6, 0x2a4a1a, 0x1a2a0a);
       scene.add(gridHelper2);
-      // Place items
-      const positions = [[-2,0,-2], [0,0,-2], [2,0,-2], [-2,0,0], [0,0,0], [2,0,0]];
-      positions.forEach((p, i) => {
-        const box = new THREE.Mesh(
-          new THREE.BoxGeometry(0.6, 0.3, 0.6),
-          new THREE.MeshStandardMaterial({ color: catColorHex, transparent: true, opacity: 0.5 + i * 0.07 })
-        );
+      [[-2,0,-2],[0,0,-2],[2,0,-2],[-2,0,0],[0,0,0],[2,0,0]].forEach((p, i) => {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.6), new THREE.MeshStandardMaterial({ color: catColorHex, transparent: true, opacity: 0.5 + i * 0.07 }));
         box.position.set(p[0], p[1] + 0.15, p[2]);
         scene.add(box);
       });
       break;
     }
     case 'relational_topological': {
-      // Graph with nodes and edges
-      const nodes = [[-2,0,0], [0,0,2], [2,0,0], [0,0,-2]];
+      const nodes = [[-2,0,0],[0,0,2],[2,0,0],[0,0,-2]];
       nodes.forEach(p => {
-        const sphere = new THREE.Mesh(
-          new THREE.SphereGeometry(0.2, 10, 10),
-          new THREE.MeshStandardMaterial({ color: catColorHex })
-        );
+        const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), new THREE.MeshStandardMaterial({ color: catColorHex }));
         sphere.position.set(p[0], p[1], p[2]);
         scene.add(sphere);
       });
-      // Edges
-      const pairs = [[0,1],[1,2],[2,3],[3,0],[0,2]];
-      pairs.forEach(([a,b]) => {
-        const points = [
-          new THREE.Vector3(nodes[a][0], nodes[a][1], nodes[a][2]),
-          new THREE.Vector3(nodes[b][0], nodes[b][1], nodes[b][2])
-        ];
-        const geo = new THREE.BufferGeometry().setFromPoints(points);
-        const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x1e3a0f, transparent: true, opacity: 0.4 }));
-        scene.add(line);
+      [[0,1],[1,2],[2,3],[3,0],[0,2]].forEach(([a,b]) => {
+        const pts = [new THREE.Vector3(nodes[a][0],nodes[a][1],nodes[a][2]), new THREE.Vector3(nodes[b][0],nodes[b][1],nodes[b][2])];
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x1e3a0f, transparent: true, opacity: 0.4 })));
       });
       break;
     }
     case 'hierarchical_structuring': {
-      // Tree structure
-      const root = new THREE.Vector3(0, 0, 0);
-      const children = [[-1.5,0,-1], [0,0,1.5], [1.5,0,-1]];
-      const sphere = new THREE.Mesh(
-        new THREE.SphereGeometry(0.25, 10, 10),
-        new THREE.MeshStandardMaterial({ color: 0x8aba1a })
-      );
-      sphere.position.copy(root);
-      scene.add(sphere);
+      const children = [[-1.5,0,-1],[0,0,1.5],[1.5,0,-1]];
+      const root = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 10), new THREE.MeshStandardMaterial({ color: 0x8aba1a }));
+      scene.add(root);
       children.forEach(c => {
-        const pt = new THREE.Mesh(
-          new THREE.SphereGeometry(0.15, 8, 8),
-          new THREE.MeshStandardMaterial({ color: catColorHex, transparent: true, opacity: 0.6 })
-        );
+        const pt = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), new THREE.MeshStandardMaterial({ color: catColorHex, transparent: true, opacity: 0.6 }));
         pt.position.set(c[0], c[1], c[2]);
         scene.add(pt);
-        const points = [root, new THREE.Vector3(c[0], c[1], c[2])];
-        const geo = new THREE.BufferGeometry().setFromPoints(points);
-        const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x1e3a0f, transparent: true, opacity: 0.4 }));
-        scene.add(line);
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(c[0],c[1],c[2])]), new THREE.LineBasicMaterial({ color: 0x1e3a0f, transparent: true, opacity: 0.4 })));
       });
       break;
     }
+    case 'instruction_following':
+    case 'commonsense': {
+      // Film strip / timeline visual
+      const positions = [[-2.5,0,0],[-1.2,0,0],[0,0,0],[1.2,0,0],[2.5,0,0]];
+      positions.forEach((p, i) => {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.05), new THREE.MeshStandardMaterial({ color: catColorHex, transparent: true, opacity: 0.4 + i * 0.12 }));
+        box.position.set(p[0], p[1], p[2]);
+        scene.add(box);
+      });
+      break;
+    }
+    case 'physics_adherence': {
+      // Physics simulation visual
+      const arrow1 = new THREE.ArrowHelper(new THREE.Vector3(1, -0.5, 0), new THREE.Vector3(-2, 0, 0), 2, 0xff4444, 0.3, 0.15);
+      scene.add(arrow1);
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), new THREE.MeshStandardMaterial({ color: 0xe74c3c, transparent: true, opacity: 0.8 }));
+      sphere.position.set(1.5, -0.5, 0);
+      scene.add(sphere);
+      break;
+    }
     default: {
-      // Default: show axis + sample points
       new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0,0,0), 2, 0xff4444, 0.2, 0.1);
       new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 2, 0x44ff44, 0.2, 0.1);
       new THREE.ArrowHelper(new THREE.Vector3(0,0,1), new THREE.Vector3(0,0,0), 2, 0x4488ff, 0.2, 0.1);
@@ -285,12 +264,8 @@ function buildQuestionScene(q) {
   }
   animate();
 
-  // Return an object we can mount into a placeholder
   return {
-    renderer,
-    camera,
-    controls,
-    scene,
+    renderer, camera, controls, scene,
     mount(el) {
       el.classList.remove('q-3d-placeholder');
       el.classList.add('q-3d-container');
@@ -301,67 +276,68 @@ function buildQuestionScene(q) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      // Observe for future resizes
-      const ro = new ResizeObserver(() => {
-        const cw = el.clientWidth;
-        const ch = el.clientHeight;
+      new ResizeObserver(() => {
+        const cw = el.clientWidth, ch = el.clientHeight;
         if (cw > 0 && ch > 0) {
           camera.aspect = cw / ch;
           camera.updateProjectionMatrix();
           renderer.setSize(cw, ch);
         }
-      });
-      ro.observe(el);
+      }).observe(el);
     },
   };
 }
 
 /* ── Render App ── */
 function renderApp() {
-  const catColors = {};
-  data.question_types.forEach(t => { catColors[t.id] = t.color; });
+  const data = dataOf();
+  if (!data) return;
+
+  const scoreLabel = data.scoring || 'Accuracy';
 
   const html = `
+    <!-- BENCHMARK TABS -->
+    <div class="benchmark-tabs">
+      ${BENCHMARKS.map(b => `
+        <button class="bm-btn ${state.activeBenchmark === b.id ? 'active' : ''}"
+                data-bm="${b.id}"
+                style="${state.activeBenchmark === b.id ? `border-color:${b.color};color:${b.color}` : ''}">
+          <span class="bm-label">${b.label}</span>
+          ${b.data.logo ? `<span class="bm-source">${b.data.logo}</span>` : ''}
+        </button>
+      `).join('')}
+      <span class="bm-fork" style="margin-left:auto;font-family:var(--font-mono);font-size:8px;letter-spacing:.15em;color:var(--text-muted);white-space:nowrap">
+        <a href="${data.repository}" target="_blank" style="color:var(--text-muted)">Source ↗</a>
+      </span>
+    </div>
+
     <!-- HERO -->
     <div class="hero">
-      <div class="hero-eyebrow">Benchmark · Snap Specs</div>
-      <h1 class="hero-title">Measuring <em>Spatial Intelligence</em> in LLMs</h1>
-      <div class="hero-sub">80 questions across 7 categories testing how models reason about 3D space — coordinates, transformations, constraints, layout, topology, hierarchies, and vector math.</div>
+      <div class="hero-eyebrow">Benchmark · ${data.author}</div>
+      <h1 class="hero-title">${data.name}</h1>
+      <div class="hero-sub">${data.description}</div>
       <div class="hero-meta">
         <span>${data.models.length} models evaluated</span>
         <span>${data.categories.reduce((s, c) => s + c.questions.length, 0)} questions</span>
         <span>${data.categories.length} categories</span>
         <span><a href="${data.paper}" target="_blank">Paper ↗</a></span>
-        <span><a href="${data.repository}" target="_blank">Source ↗</a></span>
+        <span><a href="${data.results_url}" target="_blank">Results ↗</a></span>
       </div>
+      ${data.note ? `<div class="hero-note">${data.note}</div>` : ''}
     </div>
 
-    <!-- KEY INSIGHT -->
-    <div class="insight-banner">
-      <blockquote>
-        "Spatial failures often come from committing to the wrong frame, not from failing to think for long enough. If a workload is dominated by compact, deterministic spatial transformations, more internal deliberation may be less valuable than tighter scene representations, stronger convention grounding, and better output discipline."
-        <cite>— Snap Specs, Measuring Spatial Intelligence in LLMs</cite>
-      </blockquote>
-    </div>
-
-    <!-- LEADERBOARD SECTION -->
+    <!-- LEADERBOARD -->
     <div class="section" id="leaderboard">
       <div class="section-label">01 · Overall Leaderboard</div>
       <table class="leaderboard-table">
-        <thead><tr>
-          <th></th><th>Model</th><th></th><th class="num">Correct</th><th class="num">Accuracy</th>
-        </tr></thead>
+        <thead><tr><th></th><th>Model</th><th></th><th class="num">Score</th><th class="num">${scoreLabel}</th></tr></thead>
         <tbody>
-          ${data.models.map((m, i) => {
-            const pct = m.overall;
+          ${data.models.sort((a,b) => b.overall - a.overall).map((m, i) => {
+            const pct = typeof m.overall === 'number' && m.overall <= 1 ? m.overall * 100 : m.overall;
             return `<tr>
               <td class="rank">${i + 1}</td>
               <td class="model-name">${m.name}</td>
-              <td>
-                <span class="score-bar-wrap">
-                  <div class="score-bar bg"><div class="score-bar" style="width:${pct}%"></div></div>
-                </span>
-              </td>
+              <td><span class="score-bar-wrap"><div class="score-bar bg"><div class="score-bar" style="width:${pct}%"></div></div></span></td>
               <td class="score">${m.overall_raw}</td>
               <td class="score">${pct}%</td>
             </tr>`;
@@ -377,20 +353,15 @@ function renderApp() {
         <table class="matrix-table">
           <thead><tr>
             <th class="cat-name">Category</th>
-            ${data.models.map(m => `<th><div class="model-header">${m.name}</div></th>`).join('')}
+            ${data.models.sort((a,b) => b.overall - a.overall).map(m => `<th><div class="model-header">${m.name}</div></th>`).join('')}
           </tr></thead>
           <tbody>
             ${data.categories.map(cat => {
-              const catType = data.question_types.find(t => t.id === cat.id);
               const qs = cat.questions;
               return `<tr>
-                <th class="cat-name" style="color:${catType?.color || '#8aba1a'}">${cat.name}<br><span style="font-size:8px;color:var(--text-muted)">${qs.length} questions</span></th>
-                ${data.models.map(m => {
-                  const correct = qs.filter(q => {
-                    const r = q.results?.[m.id];
-                    if (r === undefined) return true; // default: assumed correct
-                    return r.correct !== false;
-                  }).length;
+                <th class="cat-name" style="color:${data.question_types?.find(t => t.id === cat.id)?.color || '#8aba1a'}">${cat.name}<br><span style="font-size:8px;color:var(--text-muted)">${qs.length} questions</span></th>
+                ${data.models.sort((a,b) => b.overall - a.overall).map(m => {
+                  const correct = qs.filter(q => { const r = q.results?.[m.id]; if (r === undefined) return true; return r.correct !== false; }).length;
                   const pct = Math.round((correct / qs.length) * 100);
                   let cls = 'cell-zero';
                   if (pct >= 90) cls = 'cell-high';
@@ -410,9 +381,9 @@ function renderApp() {
       <div class="section-label">03 · Per-Category Deep Dive</div>
       <div class="cat-nav">
         ${data.categories.map(cat => {
-          const catType = data.question_types.find(t => t.id === cat.id);
-          return `<button class="cat-btn" data-cat="${cat.id}" style="border-color:${catType?.color}33">
-            <span style="color:${catType?.color}">${cat.name}</span>
+          const ct = data.question_types?.find(t => t.id === cat.id);
+          return `<button class="cat-btn" data-cat="${cat.id}" style="border-color:${(ct?.color || '#8aba1a')}33">
+            <span style="color:${ct?.color || '#8aba1a'}">${cat.name}</span>
             <span class="cat-count">${cat.questions.length}</span>
           </button>`;
         }).join('')}
@@ -420,10 +391,24 @@ function renderApp() {
       <div id="category-content"></div>
     </div>
 
+    <!-- SUBSCRIBE / TEMPLATE CTA -->
+    <div class="section subscribe-section" id="subscribe">
+      <div class="section-label">04 · Visualize Your Own Benchmark</div>
+      <div class="subscribe-inner">
+        <h2 class="subscribe-title">Want to use this template for your benchmark?</h2>
+        <p class="subscribe-text">Fork the <a href="https://github.com/projectmehari/spatial-benchmark" target="_blank">GitHub repo</a>, edit <code>benchmarks/</code> JSON files, and deploy. No coding required.</p>
+        <div class="subscribe-actions">
+          <a class="sub-btn sub-btn-primary" href="https://github.com/projectmehari/spatial-benchmark" target="_blank">Fork on GitHub →</a>
+          <a class="sub-btn sub-btn-secondary" href="https://spatial-index.xyz" target="_blank">Learn about Spatial Index ↗</a>
+        </div>
+        <p class="subscribe-footnote">New benchmark data added regularly. Have one to contribute? <a href="https://github.com/projectmehari/spatial-benchmark/issues/new" target="_blank">Open an issue</a>.</p>
+      </div>
+    </div>
+
     <!-- FOOTER -->
     <div class="footer">
-      <p><strong>Spatial Benchmark</strong> · An interactive visualization of <a href="${data.paper}" target="_blank">${data.paper_title}</a> by ${data.author}.</p>
-      <p style="margin-top:8px">Built for <a href="https://spatial-index.xyz" target="_blank">Spatial Index</a> · <a href="${data.repository}" target="_blank">Fork this template</a> to visualize your own benchmark.</p>
+      <p><strong>Spatial Benchmark</strong> · An interactive visualization platform for spatial intelligence benchmarks.</p>
+      <p style="margin-top:8px">Built for <a href="https://spatial-index.xyz" target="_blank">Spatial Index</a> · <a href="https://github.com/projectmehari/spatial-benchmark" target="_blank">Fork this template</a> to visualize your own benchmark.</p>
     </div>
   `;
 
@@ -433,19 +418,29 @@ function renderApp() {
 
 /* ── Event Binding ── */
 function bindEvents() {
+  // Benchmark tabs
+  document.querySelectorAll('.bm-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const bmId = btn.dataset.bm;
+      if (bmId === state.activeBenchmark) return;
+      state.activeBenchmark = bmId;
+      state.activeCategory = null;
+      state.openQuestion = null;
+      renderApp();
+    });
+  });
+
   // Category buttons
   document.querySelectorAll('.cat-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      const catId = btn.dataset.cat;
-      state.activeCategory = catId;
+      state.activeCategory = btn.dataset.cat;
       state.openQuestion = null;
-      renderCategory(catId);
+      renderCategory(btn.dataset.cat);
     });
   });
 
-  // Open first if none selected
   const firstBtn = document.querySelector('.cat-btn');
   if (firstBtn) {
     firstBtn.classList.add('active');
@@ -456,15 +451,13 @@ function bindEvents() {
 
 /* ── Render Category ── */
 function renderCategory(catId) {
+  const data = dataOf();
   const cat = data.categories.find(c => c.id === catId);
   if (!cat) return;
-
-  const catType = data.question_types.find(t => t.id === cat.id);
 
   const container = document.getElementById('category-content');
   if (!container) return;
 
-  // Overall stat for this category
   const avgPct = data.models.map(m => {
     const correct = cat.questions.filter(q => {
       const r = q.results?.[m.id];
@@ -477,12 +470,13 @@ function renderCategory(catId) {
 
   let html = `
     <div style="margin-bottom:24px;font-family:var(--font-mono);font-size:9px;color:var(--text-dim)">
+      ${cat.description ? `<span style="display:block;margin-bottom:8px;font-size:10px;color:var(--text-muted)">${cat.description}</span>` : ''}
       Category average across all models: <strong style="color:${avgScore > 80 ? '#2ecc71' : avgScore > 50 ? '#f1c40f' : '#e74c3c'}">${avgScore}%</strong>
     </div>
     <div class="question-list">
   `;
 
-  cat.questions.forEach((q, idx) => {
+  cat.questions.forEach((q) => {
     const correctCount = data.models.filter(m => {
       const r = q.results?.[m.id];
       if (r === undefined) return true;
@@ -507,9 +501,9 @@ function renderCategory(catId) {
           <div class="q-detail-grid">
             <div class="q-3d-placeholder" data-qid3d="${q.id}"></div>
             <div class="q-info">
-              <div><strong>Format:</strong> ${q.answer_format || 'Text'}</div>
+              <div><strong>Format:</strong> ${q.answer_format || 'Free text'}</div>
               ${q.description ? `<div style="margin-top:8px"><strong>About:</strong> ${q.description}</div>` : ''}
-              <div style="margin-top:12px"><strong>Correct Answer:</strong></div>
+              <div style="margin-top:12px"><strong>Expected Answer:</strong></div>
               <div class="q-answer">${typeof q.answer === 'string' ? q.answer : JSON.stringify(q.answer, null, 2)}</div>
               ${q.results && Object.keys(q.results).length > 0 ? `
                 <div style="margin-top:12px"><strong>Models that failed this question:</strong></div>
@@ -529,7 +523,6 @@ function renderCategory(catId) {
   html += '</div>';
   container.innerHTML = html;
 
-  // Bind question click
   container.querySelectorAll('.q-item-header').forEach(el => {
     el.addEventListener('click', () => {
       const qid = el.closest('.q-item').dataset.qid;
@@ -542,11 +535,6 @@ function renderCategory(catId) {
   container.querySelectorAll('.q-item.open .q-3d-placeholder').forEach(el => {
     const qid = el.getAttribute('data-qid3d');
     const q = cat.questions.find(x => x.id === qid);
-    window.__dbg = window.__dbg || {};
-    window.__dbg.lastQid = qid;
-    window.__dbg.qFound = !!q;
-    window.__dbg.catId = catId;
-    window.__dbg.qCount = cat.questions.length;
     if (q) {
       const vis = buildQuestionScene(q);
       const parent = el;
@@ -559,15 +547,14 @@ function renderCategory(catId) {
       vis.camera.updateProjectionMatrix();
       vis.renderer.setSize(w, h);
       parent.appendChild(vis.renderer.domElement);
-      const ro = new ResizeObserver(() => {
+      new ResizeObserver(() => {
         const cw = parent.clientWidth, ch = parent.clientHeight;
         if (cw > 0 && ch > 0) {
           vis.camera.aspect = cw / ch;
           vis.camera.updateProjectionMatrix();
           vis.renderer.setSize(cw, ch);
         }
-      });
-      ro.observe(parent);
+      }).observe(parent);
     }
   });
 }

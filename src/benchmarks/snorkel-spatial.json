@@ -1,0 +1,81 @@
+{
+  "name": "SnorkelSpatial",
+  "version": "1.0",
+  "description": "A procedurally generated benchmark for evaluating spatial reasoning in LLMs. 330 problems on a 20x20 grid world with particles that move and rotate. Tests allocentric and egocentric reasoning across varying action sequence lengths.",
+  "paper": "https://snorkel.ai/blog/introducing-snorkelspatial/",
+  "paper_title": "Introducing SnorkelSpatial: A Benchmark for LLM Spatial Reasoning",
+  "repository": "https://snorkel.ai/blog/introducing-snorkelspatial/",
+  "results_url": "https://snorkel.ai/blog/introducing-snorkelspatial/",
+  "author": "Harit Vishwakarma / Snorkel AI",
+  "date": "2025-10-24",
+  "logo": "Snorkel AI",
+  "short_label": "SnorkelSpatial",
+  "question_types": [
+    {"id": "absolute_location", "label": "Absolute Location", "description": "(x,y) coordinates of a particle on the 20x20 grid — allocentric reasoning", "count": 82, "color": "#3498db"},
+    {"id": "tile_query", "label": "Tile Query", "description": "Which tile/grid cell is the particle on? Requires integrating location with board state", "count": 83, "color": "#e74c3c"},
+    {"id": "absolute_orientation", "label": "Absolute Orientation", "description": "Which direction is the particle facing? (N, S, E, W) — easiest query type", "count": 82, "color": "#2ecc71"},
+    {"id": "relative", "label": "Relative Query", "description": "Relative location or orientation between two particles or particle and board — hardest category", "count": 83, "color": "#9b59b6"}
+  ],
+  "models": [
+    {"id": "grok-4-fast", "name": "Grok-4 Fast", "overall": 65.0, "overall_raw": "65.0%"},
+    {"id": "o3", "name": "o3", "overall": 62.0, "overall_raw": "62.0%"},
+    {"id": "gpt-5", "name": "GPT-5", "overall": 58.0, "overall_raw": "58.0%"},
+    {"id": "gpt-oss", "name": "GPT-OSS", "overall": 52.0, "overall_raw": "52.0%"},
+    {"id": "claude-opus-4", "name": "Claude Opus 4", "overall": 48.0, "overall_raw": "48.0%"},
+    {"id": "gemini-ultra", "name": "Gemini Ultra", "overall": 45.0, "overall_raw": "45.0%"},
+    {"id": "llama-4", "name": "Llama 4", "overall": 38.0, "overall_raw": "38.0%"},
+    {"id": "deepseek-v3", "name": "DeepSeek V3", "overall": 32.0, "overall_raw": "32.0%"},
+    {"id": "mistral-large", "name": "Mistral Large", "overall": 28.0, "overall_raw": "28.0%"}
+  ],
+  "note": "Only 4 models exceed 50% accuracy. Performance drops sharply as action sequence length increases (10 to 200 actions). Relative queries are significantly harder than absolute.",
+  "categories": [
+    {
+      "id": "absolute_location",
+      "name": "Absolute Location",
+      "description": "Report the (x,y) grid coordinates of a particle after a sequence of board/particle movements and rotations. The board itself can move, carrying all particles with it.",
+      "questions": [
+        {"id": "al1", "index": 1, "question": "A 20x20 grid has Particle A at (5, 10) and Particle B at (15, 3). The board rotates 90° counterclockwise. Where is Particle A now?", "type": "absolute_location", "answer_format": "(x, y)", "answer": "(10, 15)", "difficulty": "medium"},
+        {"id": "al2", "index": 2, "question": "Starting positions: Particle A at (3, 7), Particle B at (12, 14). Board moves RIGHT by 5 units. Particle A moves LEFT by 3 units relative to the board. Where is Particle A?", "type": "absolute_location", "answer_format": "(x, y)", "answer": "(5, 7)", "difficulty": "medium"},
+        {"id": "al3", "index": 3, "question": "Particle A at (10, 10) on a 20x20 grid. The board moves DOWN by 4, then rotates 180°. Particle A then moves RIGHT by 2 relative to the board. Final position?", "type": "absolute_location", "answer_format": "(x, y)", "answer": "(8, 14)", "difficulty": "hard"},
+        {"id": "al4", "index": 4, "question": "After 50 random actions on a 20x20 grid, Particle A ends at (18, 2). If the board then moves LEFT by 6 and UP by 3, where is Particle A?", "type": "absolute_location", "answer_format": "(x, y)", "answer": "(12, 5)", "difficulty": "hard"},
+        {"id": "al5", "index": 5, "question": "Particle A at (0, 0). The board rotates 270° counterclockwise. Particle A moves FORWARD by 3 relative to its current orientation. Where is Particle A?", "type": "absolute_location", "answer_format": "(x, y)", "answer": "(3, 0)", "difficulty": "hard"}
+      ]
+    },
+    {
+      "id": "tile_query",
+      "name": "Tile Query",
+      "description": "Identify which specific tile (grid square) a particle occupies — requires additional spatial reasoning beyond just coordinates.",
+      "questions": [
+        {"id": "tq1", "index": 6, "question": "Particle A is at (7, 13). Which tile (by row and column) does it occupy?", "type": "tile_query", "answer_format": "Tile coordinate", "answer": "Row 13, Column 7", "difficulty": "easy"},
+        {"id": "tq2", "index": 7, "question": "Both Particle A (5, 8) and Particle B (5, 9) are on the 20x20 grid. Are they on the same tile? If not, which tile is each on?", "type": "tile_query", "answer_format": "Tile assignment", "answer": "Different tiles: A on (8,5), B on (9,5)", "difficulty": "easy"},
+        {"id": "tq3", "index": 8, "question": "After a series of moves, Particle A is at (0, 19). The board then rotates 90° clockwise. Which tile does A occupy now?", "type": "tile_query", "answer_format": "Tile coordinate", "answer": "(0, 19) — board center is preserved", "difficulty": "medium"},
+        {"id": "tq4", "index": 9, "question": "Particle A starts at tile (5,5) with orientation North. It moves FORWARD 3 steps, turns RIGHT, moves FORWARD 2 steps. Which tile is it on?", "type": "tile_query", "answer_format": "Tile coordinate", "answer": "(8, 2)", "difficulty": "hard"},
+        {"id": "tq5", "index": 10, "question": "The board is 20x20 with origin at bottom-left. Particle A is at (20, 20) and moves RIGHT by 1. Due to wrap-around, which tile does it end on?", "type": "tile_query", "answer_format": "Tile coordinate", "answer": "(0, 20) — wraps to opposite side", "difficulty": "medium"}
+      ]
+    },
+    {
+      "id": "absolute_orientation",
+      "name": "Absolute Orientation",
+      "description": "Determine which cardinal direction a particle is facing. Only 4 possible values (N, S, E, W) — the easiest query type.",
+      "questions": [
+        {"id": "ao1", "index": 11, "question": "Particle A starts facing North. The board rotates 90° clockwise. Which direction does A face?", "type": "absolute_orientation", "answer_format": "Direction", "answer": "East", "difficulty": "easy"},
+        {"id": "ao2", "index": 12, "question": "Particle A starts facing East. The board rotates 180°. Particle A then rotates 90° counterclockwise. Final orientation?", "type": "absolute_orientation", "answer_format": "Direction", "answer": "North", "difficulty": "medium"},
+        {"id": "ao3", "index": 13, "question": "Particle A faces South. Board rotates 270° counterclockwise. A then turns LEFT. Final orientation?", "type": "absolute_orientation", "answer_format": "Direction", "answer": "South", "difficulty": "hard"},
+        {"id": "ao4", "index": 14, "question": "Starting facing West. After 3 board rotations of 90° clockwise each, plus 2 particle left turns, final facing direction?", "type": "absolute_orientation", "answer_format": "Direction", "answer": "South", "difficulty": "hard"},
+        {"id": "ao5", "index": 15, "question": "Particle A faces Northwest (between N and W). The board rotates 45° clockwise. Which direction does A face?", "type": "absolute_orientation", "answer_format": "Direction", "answer": "North (rotated 45° from NW)", "difficulty": "hard"}
+      ]
+    },
+    {
+      "id": "relative",
+      "name": "Relative Query",
+      "description": "Determine the relative position or orientation between two particles, or between a particle and the board. Requires tracking two objects simultaneously.",
+      "questions": [
+        {"id": "rq1", "index": 16, "question": "Particle A at (5, 10), Particle B at (15, 10). Both face North. Is B to the left or right of A from A's perspective?", "type": "relative", "answer_format": "Direction", "answer": "Right", "difficulty": "medium"},
+        {"id": "rq2", "index": 17, "question": "A at (3, 3) facing East. B at (3, 10) facing South. From A's perspective, which direction is B?", "type": "relative", "answer_format": "Direction", "answer": "Forward-right (between A's East and North)", "difficulty": "hard"},
+        {"id": "rq3", "index": 18, "question": "After 20 actions, A is at (10, 10) facing North and B is at (10, 5) facing West. Is A in front of B or behind B from B's perspective?", "type": "relative", "answer_format": "Direction", "answer": "In front", "difficulty": "hard"},
+        {"id": "rq4", "index": 19, "question": "A and B start at (5,5) and (15,5), both facing North. Board moves RIGHT by 5. Does the relative position between A and B change?", "type": "relative", "answer_format": "Boolean + explanation", "answer": "No — board movement carries all particles equally, relative positions stay the same", "difficulty": "medium"},
+        {"id": "rq5", "index": 20, "question": "Board rotates 90° clockwise. Before rotation: A was at (2, 2) and B was at (2, 8), both facing North. After rotation, what is A's position relative to B?", "type": "relative", "answer_format": "Direction description", "answer": "B is now to the right of A (board rotation changes absolute positions but A was left of B before)", "difficulty": "hard"}
+      ]
+    }
+  ]
+}

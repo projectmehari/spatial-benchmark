@@ -98,7 +98,7 @@
 
     /* ── HERO ── */
     .hero{
-      margin-top:80px;padding:60px 32px 40px;
+      margin-top:0;padding:32px 32px 40px;
       border-bottom:1px solid var(--border-faint);
       position:relative;z-index:10;
       max-width:1200px;margin-left:auto;margin-right:auto;
@@ -313,6 +313,87 @@
     ::-webkit-scrollbar{width:4px}
     ::-webkit-scrollbar-track{background:transparent}
     ::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb);border-radius:2px}
+
+    /* ── BENCHMARK TABS ── */
+    .benchmark-tabs{
+      display:flex;gap:2px;padding:16px 32px 0;
+      max-width:1200px;margin:80px auto 0;
+      position:relative;z-index:10;align-items:flex-end;
+      overflow-x:auto;
+    }
+    .bm-btn{
+      flex-shrink:0;padding:10px 18px 8px;
+      border:none;border-bottom:2px solid var(--border-faint);
+      background:transparent;color:var(--text-muted);
+      font-family:var(--font-mono);font-size:9px;
+      letter-spacing:.15em;text-transform:uppercase;
+      cursor:crosshair;transition:all .2s;text-align:center;
+    }
+    .bm-btn:hover{color:var(--lime);border-bottom-color:var(--border)}
+    .bm-btn.active{border-bottom-width:2px;border-bottom-style:solid}
+    .bm-btn .bm-source{
+      display:block;margin-top:2px;
+      font-family:var(--font-serif);font-size:11px;
+      font-weight:400;letter-spacing:0;text-transform:none;
+      opacity:0.7;
+    }
+    .bm-fork{flex-shrink:0;padding:10px 0 8px}
+
+    /* ── SUBSCRIBE ── */
+    .subscribe-section{
+      border-bottom:none !important;
+    }
+    .subscribe-inner{
+      text-align:center;padding:40px 20px;
+      border:1px solid var(--border);
+      background:var(--lime-dim);
+    }
+    .subscribe-title{
+      font-family:var(--font-serif);font-size:28px;
+      font-weight:300;margin-bottom:12px;
+    }
+    .subscribe-text{
+      font-family:var(--font-mono);font-size:10px;
+      color:var(--text-dim);line-height:1.7;margin-bottom:24px;
+    }
+    .subscribe-text code{
+      font-size:9px;padding:1px 4px;
+      background:var(--answer-bg);border:1px solid var(--border-faint);
+    }
+    .subscribe-actions{
+      display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+    }
+    .sub-btn{
+      display:inline-block;padding:10px 24px;
+      font-family:var(--font-mono);font-size:9px;
+      letter-spacing:.15em;text-transform:uppercase;
+      cursor:crosshair;transition:all .2s;
+    }
+    .sub-btn-primary{
+      background:var(--lime);color:var(--bg);
+      border:1px solid var(--lime);
+    }
+    .sub-btn-primary:hover{background:transparent;color:var(--lime)}
+    .sub-btn-secondary{
+      background:transparent;color:var(--text-dim);
+      border:1px solid var(--border);
+    }
+    .sub-btn-secondary:hover{border-color:var(--lime);color:var(--lime)}
+    .subscribe-footnote{
+      margin-top:16px;
+      font-family:var(--font-mono);font-size:8px;
+      color:var(--text-muted);
+    }
+    .subscribe-footnote a{color:var(--text-muted)}
+    .subscribe-footnote a:hover{color:var(--lime)}
+
+    /* ── HERO NOTE ── */
+    .hero-note{
+      margin-top:12px;padding:8px 12px;
+      font-family:var(--font-mono);font-size:9px;
+      color:var(--text-dim);line-height:1.6;
+      border-left:2px solid var(--text-dim);
+    }
   </style>
 </head>
 <body>

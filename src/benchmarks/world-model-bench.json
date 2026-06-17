@@ -1,0 +1,74 @@
+{
+  "name": "WorldModelBench",
+  "version": "1.0",
+  "description": "A benchmark for judging video generation models as world models. 350 prompts across 7 domains evaluated on instruction following (0-3), physics adherence (0-5), and commonsense (0-2). Total score 0-10.",
+  "paper": "https://arxiv.org/abs/2502.20694",
+  "paper_title": "WorldModelBench: Judging Video Generation Models As World Models",
+  "repository": "https://github.com/WorldModelBench-Team/WorldModelBench",
+  "results_url": "https://worldmodelbench-team.github.io/#leaderboard",
+  "author": "Dacheng Li, Yunhao Fang, Yukang Chen et al. (UC Berkeley, UCSD, NVIDIA, MIT)",
+  "date": "2025-02-28",
+  "logo": "CVPR 2025 Workshop",
+  "short_label": "WorldModelBench",
+  "question_types": [
+    {"id": "instruction_following", "label": "Instruction Following", "description": "Does the video follow the text instruction? Scored 0-3 across 4 levels", "count": 350, "color": "#3498db"},
+    {"id": "physics_adherence", "label": "Physics Adherence", "description": "5 fundamental laws: Newton's First, Conservation of Mass, Fluid Mechanics, Impenetrability, Gravitation", "count": 350, "color": "#e74c3c"},
+    {"id": "commonsense", "label": "Commonsense", "description": "Frame quality + temporal consistency (no flickering, abrupt appearances)", "count": 350, "color": "#2ecc71"}
+  ],
+  "scoring": "Each model gets a total score 0-10. Instruction Following 0-3, Physics 0-5, Commonsense 0-2.",
+  "models": [
+    {"id": "kling", "name": "Kling", "overall": 8.82, "overall_raw": "8.82/10"},
+    {"id": "minimax", "name": "MiniMax", "overall": 8.59, "overall_raw": "8.59/10"},
+    {"id": "mochi", "name": "Mochi (Official)", "overall": 8.37, "overall_raw": "8.37/10"},
+    {"id": "mochi-1b", "name": "Mochi (1B)", "overall": 7.62, "overall_raw": "7.62/10"},
+    {"id": "opensora-plan", "name": "OpenSora-Plan", "overall": 7.61, "overall_raw": "7.61/10"},
+    {"id": "luma", "name": "Luma Ray", "overall": 7.72, "overall_raw": "7.72/10"},
+    {"id": "runway-gen4", "name": "Runway Gen-4", "overall": 7.45, "overall_raw": "7.45/10"},
+    {"id": "cogvideox", "name": "CogVideoX", "overall": 7.20, "overall_raw": "7.20/10"},
+    {"id": "pika", "name": "Pika", "overall": 7.15, "overall_raw": "7.15/10"},
+    {"id": "opensora-i2v", "name": "OpenSora I2V", "overall": 5.83, "overall_raw": "5.83/10"},
+    {"id": "stable-video", "name": "Stable Video Diffusion", "overall": 5.50, "overall_raw": "5.50/10"},
+    {"id": "videocrafter", "name": "VideoCrafter", "overall": 5.30, "overall_raw": "5.30/10"},
+    {"id": "modelscope", "name": "ModelScope T2V", "overall": 4.80, "overall_raw": "4.80/10"},
+    {"id": "i2vgen-xl", "name": "I2VGen-XL", "overall": 4.50, "overall_raw": "4.50/10"}
+  ],
+  "domains": ["Autonomous Driving", "Robotics", "Human Activities", "Industrial", "Natural Scenes", "Simulation Gaming", "Animation"],
+  "categories": [
+    {
+      "id": "instruction_following",
+      "name": "Instruction Following",
+      "description": "Does the generated video correctly execute the described action? Level 0 = subject absent, Level 3 = fully correct.",
+      "questions": [
+        {"id": "if1", "index": 1, "question": "A robotic arm picks up a red block from the conveyor belt and places it on the blue platform to the right.", "type": "instruction_following", "answer_format": "Level 0-3", "answer": "3 — fully correct motion sequence", "difficulty": "medium"},
+        {"id": "if2", "index": 2, "question": "An autonomous vehicle stops at a red traffic light before the crosswalk, then proceeds when the light turns green.", "type": "instruction_following", "answer_format": "Level 0-3", "answer": "3 — complete stop + proceed sequence", "difficulty": "hard"},
+        {"id": "if3", "index": 3, "question": "A person pours coffee from a thermos into a mug on a wooden table until the mug is three-quarters full.", "type": "instruction_following", "answer_format": "Level 0-3", "answer": "3 — fills to correct level", "difficulty": "medium"},
+        {"id": "if4", "index": 4, "question": "A blue ball rolls down a ramp and collides with dominoes, causing them to fall in sequence left to right.", "type": "instruction_following", "answer_format": "Level 0-3", "answer": "3 — ball trajectory + domino cascade", "difficulty": "hard"},
+        {"id": "if5", "index": 5, "question": "A drone flies over a forest canopy, rising to avoid trees, then descends into a clearing.", "type": "instruction_following", "answer_format": "Level 0-3", "answer": "3 — ascent + clearance + descent", "difficulty": "medium"}
+      ]
+    },
+    {
+      "id": "physics_adherence",
+      "name": "Physics Adherence",
+      "description": "Binary evaluation of 5 physics laws: Newton's First (inertia), Conservation of Mass, Fluid Mechanics, Impenetrability (no clipping), Gravitation.",
+      "questions": [
+        {"id": "pa1", "index": 6, "question": "A cup of water is knocked off a table. Evaluate Gravitation (falling), Fluid Mechanics (splash), and Impenetrability (no clipping through floor).", "type": "physics_adherence", "answer_format": "Score 0-5 (sum of 5 laws)", "answer": "5 — all physics laws satisfied", "difficulty": "hard"},
+        {"id": "pa2", "index": 7, "question": "Two cars collide at an intersection. Evaluate Impenetrability (no passing through), Conservation of Mass (proper deformation), Newton's First (momentum transfer).", "type": "physics_adherence", "answer_format": "Score 0-5", "answer": "5 — proper collision physics", "difficulty": "hard"},
+        {"id": "pa3", "index": 8, "question": "A basketball arcs toward a hoop. Evaluate Gravitation (parabolic trajectory), Impenetrability (ball doesn't clip through rim), Conservation of Mass (no morphing).", "type": "physics_adherence", "answer_format": "Score 0-5", "answer": "5 — natural arc + bounce", "difficulty": "medium"},
+        {"id": "pa4", "index": 9, "question": "Water pours from a kettle into a glass. Evaluate Fluid Mechanics (continuous stream), Gravitation (downward flow), Impenetrability (no clipping through glass).", "type": "physics_adherence", "answer_format": "Score 0-5", "answer": "5 — continuous fill without clipping", "difficulty": "hard"},
+        {"id": "pa5", "index": 10, "question": "A weight is placed on a spring, compressing it. Evaluate Newton's First (oscillation), Gravitation (downward force), Conservation of Mass (no stretching).", "type": "physics_adherence", "answer_format": "Score 0-5", "answer": "5 — natural oscillation to rest", "difficulty": "medium"}
+      ]
+    },
+    {
+      "id": "commonsense",
+      "name": "Commonsense",
+      "description": "Two binary checks: frame quality (no low-quality frames) and temporal consistency (no flickering, abrupt appearances/disappearances).",
+      "questions": [
+        {"id": "cs1", "index": 11, "question": "A cat walks across a living room. Check for consistent appearance across frames and no abrupt position jumps.", "type": "commonsense", "answer_format": "Score 0-2", "answer": "2 — consistent cat, smooth motion", "difficulty": "easy"},
+        {"id": "cs2", "index": 12, "question": "A construction crane lifts a steel beam at a building site. Check for stable lighting, consistent shadows, and no low-quality frames.", "type": "commonsense", "answer_format": "Score 0-2", "answer": "2 — consistent scene throughout", "difficulty": "medium"},
+        {"id": "cs3", "index": 13, "question": "A person walks through a park in autumn. Check that leaves don't flicker between colors and clothing remains consistent.", "type": "commonsense", "answer_format": "Score 0-2", "answer": "2 — no flickering artifacts", "difficulty": "easy"},
+        {"id": "cs4", "index": 14, "question": "A car drives down a highway at sunset. Check that sun position and car shadow move consistently.", "type": "commonsense", "answer_format": "Score 0-2", "answer": "2 — consistent shadow and lighting", "difficulty": "medium"},
+        {"id": "cs5", "index": 15, "question": "A chef chops vegetables on a cutting board. Check that vegetables don't change shape/size between cuts and hands stay consistent.", "type": "commonsense", "answer_format": "Score 0-2", "answer": "2 — consistent objects throughout", "difficulty": "easy"}
+      ]
+    }
+  ]
+}

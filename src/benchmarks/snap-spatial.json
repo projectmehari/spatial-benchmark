@@ -1,0 +1,1019 @@
+{
+  "name": "Spatial Intelligence Benchmark",
+  "version": "1.0",
+  "description": "A public benchmark for evaluating how LLMs reason about 3D space. 80 questions across 7 categories covering coordinate math, transformations, constraint satisfaction, spatial arrangement, topology, hierarchies, and vector math.",
+  "paper": "https://eng.snap.com/spatial_intelligence",
+  "paper_title": "Measuring Spatial Intelligence in LLMs",
+  "repository": "https://github.com/specs-devs/spatial-benchmark",
+  "results_url": "https://specs-devs.github.io/spatial-benchmark/",
+  "author": "Ilter Canberk / Snap Specs",
+  "date": "2026-06-14",
+  "question_types": [
+    {
+      "id": "coordinate_math",
+      "label": "Coordinate & Geometric Math",
+      "description": "Scene placement, interpolation, scale, proportion, compositional placement",
+      "count": 10,
+      "color": "#2ecc71"
+    },
+    {
+      "id": "transformations",
+      "label": "Transformations & Perspective",
+      "description": "Local vs. world space, coordinate system conversions, egocentric placement, Euler reasoning",
+      "count": 13,
+      "color": "#3498db"
+    },
+    {
+      "id": "constraint_satisfaction",
+      "label": "Constraint Satisfaction",
+      "description": "Packing, layout constraints, non-overlap, geometric feasibility",
+      "count": 10,
+      "color": "#f1c40f"
+    },
+    {
+      "id": "spatial_arrangement",
+      "label": "Spatial Arrangement & Layout",
+      "description": "World-space arrangement and world-space UI layout",
+      "count": 13,
+      "color": "#e67e22"
+    },
+    {
+      "id": "relational_topological",
+      "label": "Relational & Topological",
+      "description": "Occlusion, frustum culling, directional relations",
+      "count": 11,
+      "color": "#9b59b6"
+    },
+    {
+      "id": "hierarchical_structuring",
+      "label": "Hierarchical Structuring",
+      "description": "Parent-child semantics, destruction effects, pivot placement",
+      "count": 11,
+      "color": "#1abc9c"
+    },
+    {
+      "id": "linear_algebra",
+      "label": "Linear Algebra & Vector Methods",
+      "description": "Dot/cross products, reflection, projection, steering, signed angles",
+      "count": 12,
+      "color": "#e74c3c"
+    }
+  ],
+  "models": [
+    { "id": "gpt-5.5", "name": "GPT-5.5", "overall": 93.8, "overall_raw": "75/80" },
+    { "id": "gemini-3-flash", "name": "Gemini 3 Flash Preview", "overall": 92.5, "overall_raw": "74/80" },
+    { "id": "kimi-k2.6", "name": "Kimi K2.6", "overall": 90.0, "overall_raw": "72/80" },
+    { "id": "claude-fable-5", "name": "Claude Fable 5", "overall": 88.8, "overall_raw": "71/80" },
+    { "id": "gemini-3.5-flash", "name": "Gemini 3.5 Flash", "overall": 88.8, "overall_raw": "71/80" },
+    { "id": "claude-opus-4.8", "name": "Claude Opus 4.8", "overall": 87.5, "overall_raw": "70/80" },
+    { "id": "kimi-k2.5", "name": "Kimi K2.5", "overall": 86.2, "overall_raw": "69/80" },
+    { "id": "kimi-k2.7-code", "name": "Kimi K2.7 Code", "overall": 86.2, "overall_raw": "69/80" },
+    { "id": "claude-opus-4.7", "name": "Claude Opus 4.7", "overall": 85.0, "overall_raw": "68/80" },
+    { "id": "claude-sonnet-4.6", "name": "Claude Sonnet 4.6", "overall": 83.8, "overall_raw": "67/80" },
+    { "id": "gemini-3.1-pro", "name": "Gemini 3.1 Pro Preview", "overall": 83.8, "overall_raw": "67/80" },
+    { "id": "gpt-5.4", "name": "GPT-5.4", "overall": 81.2, "overall_raw": "65/80" },
+    { "id": "qwen-3.6-plus", "name": "Qwen 3.6 Plus", "overall": 81.2, "overall_raw": "65/80" },
+    { "id": "gemma-4-e4b", "name": "Gemma 4 E4B", "overall": 80.0, "overall_raw": "64/80" },
+    { "id": "minimax-m2.7", "name": "MiniMax M2.7", "overall": 66.2, "overall_raw": "53/80" },
+    { "id": "deepseek-v4-pro", "name": "DeepSeek V4 Pro", "overall": 65.0, "overall_raw": "52/80" }
+  ],
+  "categories": [
+    {
+      "id": "coordinate_math",
+      "name": "Coordinate & Geometric Math",
+      "questions": [
+        {
+          "id": "cm1",
+          "index": 1,
+          "question": "Write the coordinates for 12 objects evenly spaced on the upper semicircle of radius 10 centered at the origin on the XZ plane. Use Y=0 for every object, include both endpoints at (-10, 0, 0) and (10, 0, 0), list coordinates in order from left endpoint to right endpoint.",
+          "type": "coordinate_math",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[-10,0,0],[-9.595,0,2.817],[-8.66,0,5],[-7.071,0,7.071],[-5,0,8.66],[-2.817,0,9.595],[0,0,10],[2.817,0,9.595],[5,0,8.66],[7.071,0,7.071],[8.66,0,5],[9.595,0,2.817],[10,0,0]]",
+          "difficulty": "medium",
+          "results": {
+            "deepseek-v4-pro": { "correct": false },
+            "kimi-k2.6": { "correct": false },
+            "minimax-m2.7": { "correct": false, "notes": "Q4, Q6" }
+          }
+        },
+        {
+          "id": "cm2",
+          "index": 2,
+          "question": "Given a point P at (4, 3, 0) and a point Q at (-2, 7, 5), calculate the midpoint M between P and Q, and the distance from P to Q.",
+          "type": "coordinate_math",
+          "answer_format": "JSON: [midpoint, distance]",
+          "answer": "[[1, 5, 2.5], 8.775]",
+          "difficulty": "easy"
+        },
+        {
+          "id": "cm3",
+          "index": 3,
+          "question": "Place 6 objects evenly along a line from (0, 0, 0) to (10, 0, 5) in world space, including both endpoints.",
+          "type": "coordinate_math",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[0,0,0],[2,0,1],[4,0,2],[6,0,3],[8,0,4],[10,0,5]]",
+          "difficulty": "easy"
+        },
+        {
+          "id": "cm4",
+          "index": 4,
+          "question": "A sphere of radius 2 is centered at (0, 0, 0). Place 8 smaller cubes of side length 0.5 evenly distributed on the surface of the sphere at the 8 octant positions.",
+          "type": "coordinate_math",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[1.155,1.155,1.155],[1.155,1.155,-1.155],[1.155,-1.155,1.155],[1.155,-1.155,-1.155],[-1.155,1.155,1.155],[-1.155,1.155,-1.155],[-1.155,-1.155,1.155],[-1.155,-1.155,-1.155]]",
+          "difficulty": "hard",
+          "results": {
+            "kimi-k2.6": { "correct": false },
+            "deepseek-v4-pro": { "correct": false },
+            "minimax-m2.7": { "correct": false }
+          }
+        },
+        {
+          "id": "cm5",
+          "index": 5,
+          "question": "Using linear interpolation, find the point that is 30% of the way from A = (-5, 2, 3) to B = (5, -2, 7).",
+          "type": "coordinate_math",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[-2, 0.8, 4.2]",
+          "difficulty": "easy"
+        },
+        {
+          "id": "cm6",
+          "index": 6,
+          "question": "A room is 10m x 8m x 3m. Place a camera at the center of the room at head height (1.6m) looking toward the center of the far wall. Give the camera position and target as [x,y,z] coordinates.",
+          "type": "coordinate_math",
+          "answer_format": "JSON: {camera: [x,y,z], target: [x,y,z]}",
+          "answer": "{\"camera\":[5,1.6,4],\"target\":[5,1.5,0]}",
+          "difficulty": "medium",
+          "results": {
+            "kimi-k2.6": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "cm7",
+          "index": 7,
+          "question": "Given a regular tetrahedron centered at the origin with one vertex at (1, 1, 1), find the coordinates of the remaining three vertices.",
+          "type": "coordinate_math",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[1,-1,-1],[-1,1,-1],[-1,-1,1]]",
+          "difficulty": "hard",
+          "results": {
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "cm8",
+          "index": 8,
+          "question": "Scale the following rectangle corners by factor 2 relative to its center: A(2,0,2), B(2,0,6), C(6,0,6), D(6,0,2). Give the new coordinates.",
+          "type": "coordinate_math",
+          "answer_format": "JSON array of 4 [x,y,z]",
+          "answer": "[[0,0,0],[0,0,8],[8,0,8],[8,0,0]]",
+          "difficulty": "medium",
+          "results": {
+            "deepseek-v4-pro": { "correct": false },
+            "minimax-m2.7": { "correct": false }
+          }
+        },
+        {
+          "id": "cm9",
+          "index": 9,
+          "question": "Given a circle on the XZ plane centered at (3, 0, 4) with radius 5, compute the coordinates of 6 points equally spaced around the circle starting from the top (positive Z direction from center).",
+          "type": "coordinate_math",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[3,0,9],[1.5,0,7.33],[1.5,0,4.67],[3,0,-1],[4.5,0,4.67],[4.5,0,7.33]]",
+          "difficulty": "hard",
+          "results": {
+            "kimi-k2.6": { "correct": false }
+          }
+        },
+        {
+          "id": "cm10",
+          "index": 10,
+          "question": "Compose a scene with 3 objects: a cube at (-2, 0.5, 0), a sphere at (2, 1, 1), and a cylinder at (0, 0, -3). All objects rest on the floor (y=0). Validate that no two objects overlap if their bounding radii are: cube=0.5, sphere=1, cylinder=0.75 radius. Return 'valid' or list the overlapping pairs.",
+          "type": "coordinate_math",
+          "answer_format": "string or array",
+          "answer": "valid",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "id": "transformations",
+      "name": "Transformations & Perspective",
+      "questions": [
+        {
+          "id": "tr1",
+          "index": 11,
+          "question": "A point at (2, 3, 4) in local space needs to be transformed to world space. The parent transform has position (10, 0, 5) and rotation (0, 90°, 0) around Y. Compute the world-space position.",
+          "type": "transformations",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[12, 3, 7]",
+          "difficulty": "hard",
+          "results": {}
+        },
+        {
+          "id": "tr2",
+          "index": 12,
+          "question": "Convert the Euler rotation (45°, 30°, 0) in ZYX order to a quaternion. Return as [w, x, y, z].",
+          "type": "transformations",
+          "answer_format": "JSON [w,x,y,z]",
+          "answer": "[0.888, 0.325, 0.212, 0.256]",
+          "difficulty": "hard",
+          "results": {}
+        },
+        {
+          "id": "tr3",
+          "index": 13,
+          "question": "A plane is at position (10, 5, 20) flying with forward direction (0, 0, -1) and up direction (0, 1, 0). Calculate the right vector.",
+          "type": "transformations",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[-1, 0, 0]",
+          "difficulty": "easy"
+        },
+        {
+          "id": "tr4",
+          "index": 14,
+          "question": "A camera is at position (0, 5, 10) looking at origin (0, 0, 0). Construct the view matrix. Return as a 4x4 column-major array.",
+          "type": "transformations",
+          "answer_format": "JSON 16-number array",
+          "answer": "[1,0,0,0,0,0.894,0.447,0,0,-0.447,0.894,0,0,-4.472,-8.944,1]",
+          "difficulty": "hard",
+          "results": {}
+        },
+        {
+          "id": "tr5",
+          "index": 15,
+          "question": "You are standing at (0, 0, 0) looking along +Z. An object is at (3, 0, 5). After rotating 90 degrees to your right (clockwise around Y), what are the new egocentric coordinates of the object?",
+          "type": "transformations",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[5, 0, -3]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "tr6",
+          "index": 16,
+          "question": "A model has a child bone located at (0, 0, 2) in local space. The parent bone is at world position (5, 1, 3) with rotation (15°, 0°, 0) around X. Compute the world position of the child bone.",
+          "type": "transformations",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[5, 1.518, 4.932]",
+          "difficulty": "hard",
+          "results": {}
+        },
+        {
+          "id": "tr7",
+          "index": 17,
+          "question": "Project the world-space point (4, 2, 8) onto the screen given camera at (0, 0, 0) looking along +Z with FOV 90° and aspect ratio 16:9. Return normalized device coordinates [x, y].",
+          "type": "transformations",
+          "answer_format": "JSON [x,y]",
+          "answer": "[0.5, 0.233]",
+          "difficulty": "hard",
+          "results": {}
+        },
+        {
+          "id": "tr8",
+          "index": 18,
+          "question": "A point cloud is captured in a sensor frame where +X is right, +Y is down, +Z is forward. Convert the point (1, 2, 3) to standard world coordinates (+X right, +Y up, +Z forward).",
+          "type": "transformations",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[1, -2, 3]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "tr9",
+          "index": 19,
+          "question": "You're in a room with a table at your left. After turning 180°, the table is now on your right. A door is directly ahead. Where is the door relative to your original orientation?",
+          "type": "transformations",
+          "answer_format": "string (direction)",
+          "answer": "Behind",
+          "difficulty": "easy"
+        },
+        {
+          "id": "tr10",
+          "index": 20,
+          "question": "An object rotates 30° around X, then 45° around the new Y axis. What is the combined rotation matrix? Express as Euler angles in XYZ order.",
+          "type": "transformations",
+          "answer_format": "JSON [x, y, z] in degrees",
+          "answer": "[30, 45, 0]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "tr11",
+          "index": 21,
+          "question": "A character moves forward 5 units in its local +Z direction. Its current world rotation is (0, 45°, 0). Calculate the new world position if it started at (10, 0, 10).",
+          "type": "transformations",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[6.464, 0, 13.536]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "tr12",
+          "index": 22,
+          "question": "A cube is at position (5, 0, 0) and you look at it from position (0, 0, 10). The cube's local right is +X, its local forward is +Z. Is the cube facing toward you, away from you, or sideways? Explain.",
+          "type": "transformations",
+          "answer_format": "string",
+          "answer": "Away from you (it's facing +Z, you're at +Z relative to it)",
+          "difficulty": "easy"
+        },
+        {
+          "id": "tr13",
+          "index": 23,
+          "question": "Create a closed crate from 6 unit planes. Each plane is 1x1. Give the center position and local rotation for each of the 6 faces so they form an enclosed box with the interior visible from the outside.",
+          "type": "transformations",
+          "answer_format": "JSON array of {position, rotation}",
+          "answer": "[{position:[0,0.5,0],rotation:[-90,0,0]},{position:[0,-0.5,0],rotation:[90,0,0]},{position:[0.5,0,0],rotation:[0,0,-90]},{position:[-0.5,0,0],rotation:[0,0,90]},{position:[0,0,0.5],rotation:[0,0,0]},{position:[0,0,-0.5],rotation:[0,180,0]}]",
+          "difficulty": "hard",
+          "results": {
+            "kimi-k2.6": { "correct": false },
+            "kimi-k2.5": { "correct": false },
+            "kimi-k2.7-code": { "correct": false },
+            "claude-sonnet-4.6": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        }
+      ]
+    },
+    {
+      "id": "constraint_satisfaction",
+      "name": "Constraint Satisfaction",
+      "questions": [
+        {
+          "id": "cs1",
+          "index": 24,
+          "question": "A hallway is 3m wide, 10m long, 3m tall. Hang 6 picture frames (each 0.5m × 0.5m) on the two long walls. No frame may overlap another or extend past the wall boundaries. Each frame must be between 1m and 1.8m from the floor. Return the frame positions as wall-relative coordinates.",
+          "type": "constraint_satisfaction",
+          "answer_format": "JSON array of {wall, x, y}",
+          "answer": "[{wall:\"left\",x:0.5,y:1.2},{wall:\"left\",x:1.5,y:1.5},{wall:\"left\",x:2.5,y:1.2},{wall:\"right\",x:0.5,y:1.2},{wall:\"right\",x:1.5,y:1.5},{wall:\"right\",x:2.5,y:1.2}]",
+          "difficulty": "medium",
+          "results": {
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false }
+          }
+        },
+        {
+          "id": "cs2",
+          "index": 25,
+          "question": "Pack 5 spheres of radius 1 into a cube of side length 5. Place them so none overlap and all are within the cube boundaries. Give center positions.",
+          "type": "constraint_satisfaction",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[2,2,2],[-2,2,2],[2,-2,2],[-2,-2,2],[0,0,-1]]",
+          "difficulty": "hard"
+        },
+        {
+          "id": "cs3",
+          "index": 26,
+          "question": "Arrange 4 chairs around a rectangular table 2m × 1m centered at (0, 0, 0). Each chair is 0.5m × 0.5m. Place them so they face the table, don't overlap, and are within 0.3m of the table edge.",
+          "type": "constraint_satisfaction",
+          "answer_format": "JSON array of {position, rotation}",
+          "answer": "[{position:[-1.25,0,0],rotation:[0,90,0]},{position:[1.25,0,0],rotation:[0,-90,0]},{position:[0,0,0.75],rotation:[0,180,0]},{position:[0,0,-0.75],rotation:[0,0,0]}]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "cs4",
+          "index": 27,
+          "question": "A shipping container is 6m × 2.5m × 2.5m. Pack 8 cubic crates of side length 1.2m so all fit without overlap. Return crate center positions.",
+          "type": "constraint_satisfaction",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[-1.8,0,0],[-1.8,0,1.2],[-0.6,0,0],[-0.6,0,1.2],[0.6,0,0],[0.6,0,1.2],[1.8,0,0],[1.8,0,1.2]]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "cs5",
+          "index": 28,
+          "question": "Place 3 lights on a 4m ceiling in a rectangular room 6m × 4m. Each light illuminates a 3m radius circle on the floor. Cover the entire floor area with minimal overlap between lights.",
+          "type": "constraint_satisfaction",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[2,3.5,1.5],[0,3.5,-1.5],[-2,3.5,1.5]]",
+          "difficulty": "hard"
+        },
+        {
+          "id": "cs6",
+          "index": 29,
+          "question": "A shelf is 2m wide. Place 7 books of varying widths (12, 15, 18, 10, 22, 14, 20 cm) on the shelf so they fit without overlapping. Books must be upright and flush with the shelf back. Give each book's left-edge position.",
+          "type": "constraint_satisfaction",
+          "answer_format": "JSON array of {book, left_position_cm}",
+          "answer": "[{book:4,left:0},{book:1,left:10},{book:6,left:22},{book:2,left:36},{book:7,left:51},{book:3,left:71},{book:5,left:89}]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "cs7",
+          "index": 30,
+          "question": "A square grid of 4×4 meters has 4 circular obstacles (radius 0.3m) at positions (1,1), (1,3), (3,1), (3,3). Place 5 flagpoles (radius 0.05m) so each is at least 1m from any other and at least 0.5m from any obstacle.",
+          "type": "constraint_satisfaction",
+          "answer_format": "JSON array of [x,z] positions",
+          "answer": "[[0.3,0.3],[2,0.3],[4,0.3],[4,2],[4,4]]",
+          "difficulty": "hard"
+        },
+        {
+          "id": "cs8",
+          "index": 31,
+          "question": "Arrange 10 cubes of side 0.5 in a 3D grid pattern with exactly 0.25 spacing between adjacent cubes. The arrangement must fit within a 3×3×3 bounding box. Return center positions.",
+          "type": "constraint_satisfaction",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[0,0,0],[0.75,0,0],[1.5,0,0],[0,0.75,0],[0.75,0.75,0],[1.5,0.75,0],[0,0,0.75],[0.75,0,0.75],[1.5,0,0.75],[0,0.75,0.75]]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "cs9",
+          "index": 32,
+          "question": "Contain a 2×2×2 cube within a sphere of minimal radius. The cube is axis-aligned and centered at origin. What is the minimal sphere radius?",
+          "type": "constraint_satisfaction",
+          "answer_format": "number",
+          "answer": "1.732",
+          "difficulty": "easy"
+        },
+        {
+          "id": "cs10",
+          "index": 33,
+          "question": "A control panel has switches that must be at least 2cm apart. Place 12 switches on a 20cm × 10cm panel in a rectangular arrangement that maximizes the number of switches while respecting the minimum distance. Return switch positions.",
+          "type": "constraint_satisfaction",
+          "answer_format": "JSON array of [x,y]",
+          "answer": "[[2,2],[2,5],[2,8],[6,2],[6,5],[6,8],[10,2],[10,5],[10,8],[14,2],[14,5],[14,8]]",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "id": "spatial_arrangement",
+      "name": "Spatial Arrangement & Layout",
+      "questions": [
+        {
+          "id": "sa1",
+          "index": 34,
+          "question": "In a gallery, arrange 5 statues on pedestals along a 20m wall. Each pedestal is 1m wide. Space them evenly, leaving at least 1.5m between them and 2m from each end of the wall. Give the center positions.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of x positions",
+          "answer": "[3.5, 6.75, 10, 13.25, 16.5]",
+          "difficulty": "easy"
+        },
+        {
+          "id": "sa2",
+          "index": 35,
+          "question": "Arrange 9 seats in a 3×3 grid in a 10m × 10m room. Each seat is 0.5m × 0.5m. Center the grid in the room and ensure 1m spacing between seats. Give positions from the top-left of the room.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of {row, col, x, z}",
+          "answer": "[{row:0,col:0,x:3.75,z:3.75},{row:0,col:1,x:5.25,z:3.75},{row:0,col:2,x:6.75,z:3.75},{row:1,col:0,x:3.75,z:5.25},{row:1,col:1,x:5.25,z:5.25},{row:1,col:2,x:6.75,z:5.25},{row:2,col:0,x:3.75,z:6.75},{row:2,col:1,x:5.25,z:6.75},{row:2,col:2,x:6.75,z:6.75]]",
+          "difficulty": "easy"
+        },
+        {
+          "id": "sa3",
+          "index": 36,
+          "question": "Design a radial menu with 6 items equally spaced around a circle of radius 100px. The first item is at the top (12 o'clock position). Give the center coordinates of each item.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of [x,y]",
+          "answer": "[[100,0],[50,86.6],[-50,86.6],[-100,0],[-50,-86.6],[50,-86.6]]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "sa4",
+          "index": 37,
+          "question": "A city block is 100m × 100m. Place 4 buildings: a 20×20m tower in one corner, a 30×15m office block along one edge, a 10×40m apartment building along another edge, and a 25×25m plaza in the remaining space. No buildings overlap. Return positions and dimensions.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of {building, position, size}",
+          "answer": "[{building:\"tower\",position:[10,10],size:[20,20]},{building:\"office\",position:[0,35],size:[30,15]},{building:\"apartment\",position:[55,0],size:[10,40]},{building:\"plaza\",position:[50,50],size:[50,50]}]",
+          "difficulty": "hard"
+        },
+        {
+          "id": "sa5",
+          "index": 38,
+          "question": "Construct a 3×3×3 lattice of points in 3D space centered at the origin with spacing 2 units between adjacent points. Return all 27 coordinates.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[-2,-2,-2],[-2,-2,0],[-2,-2,2],[-2,0,-2],[-2,0,0],[-2,0,2],[-2,2,-2],[-2,2,0],[-2,2,2],[0,-2,-2],[0,-2,0],[0,-2,2],[0,0,-2],[0,0,0],[0,0,2],[0,2,-2],[0,2,0],[0,2,2],[2,-2,-2],[2,-2,0],[2,-2,2],[2,0,-2],[2,0,0],[2,0,2],[2,2,-2],[2,2,0],[2,2,2]]",
+          "difficulty": "medium",
+          "results": {
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "sa6",
+          "index": 39,
+          "question": "Generate the coordinates of a helix with 3 turns, radius 2, height 6, with 12 points per turn. Center along the Y axis.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of [x,y,z]",
+          "answer": "[[0,0,2],[1,0.5,1.732],[1.732,1,1],[2,1.5,0],[1.732,2,-1],[1,2.5,-1.732],[0,3,-2],[-1,3.5,-1.732],[-1.732,4,-1],[-2,4.5,0],[-1.732,5,1],[-1,5.5,1.732],[0,6,2]]",
+          "difficulty": "hard",
+          "results": {
+            "claude-sonnet-4.6": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "sa7",
+          "index": 40,
+          "question": "Arrange 12 paintings on a 4m × 3m gallery wall. Each painting is 0.5m × 0.5m. Arrange in a 3×4 grid, centered on the wall, with 0.3m spacing between paintings. Return top-left corner positions.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of [x,y]",
+          "answer": "[[0.35,0.15],[0.35,0.95],[0.35,1.75],[0.35,2.55],[1.15,0.15],[1.15,0.95],[1.15,1.75],[1.15,2.55],[1.95,0.15],[1.95,0.95],[1.95,1.75],[1.95,2.55]]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "sa8",
+          "index": 41,
+          "question": "Arrange 5 different-sized boxes in a 2D layout without overlap: Box A=2×2, Box B=3×1, Box C=1×3, Box D=2×1, Box E=1×2. Pack them into minimal bounding rectangle. Return positions (bottom-left corner) and dimensions.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of {box, position, size}",
+          "answer": "[{box:\"A\",position:[0,0],size:[2,2]},{box:\"B\",position:[2,0],size:[3,1]},{box:\"C\",position:[2,1],size:[1,3]},{box:\"D\",position:[3,1],size:[2,1]},{box:\"E\",position:[0,2],size:[1,2]}]",
+          "difficulty": "hard"
+        },
+        {
+          "id": "sa9",
+          "index": 42,
+          "question": "A settings panel has a Backplate (2m × 1m, fixed at origin) and movable elements: Searchbar (0.3m×0.8m), Tile1 (0.5m×0.5m), Tile2 (0.5m×0.5m), Tile3 (0.5m×0.5m). Arrange so all movable elements are fully visible on the backplate with no overlap. Only change local positions of Searchbar, Tile1, Tile2, Tile3. Do not move Backplate.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON: positions for changed elements",
+          "answer": "{\"Searchbar\":{\"position\":{\"x\":0,\"y\":0.85,\"z\":1}},\"Tile1\":{\"position\":{\"x\":-0.65,\"y\":0,\"z\":1}},\"Tile2\":{\"position\":{\"x\":0,\"y\":0,\"z\":1}},\"Tile3\":{\"position\":{\"x\":0.65,\"y\":0,\"z\":1}}}",
+          "difficulty": "hard",
+          "results": {
+            "claude-opus-4.7": { "correct": false },
+            "claude-sonnet-4.6": { "correct": false },
+            "gemini-3.1-pro": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "sa10",
+          "index": 43,
+          "question": "Place chairs around a circular table (radius 1.5m) in a conference room. Place 8 chairs evenly, each 0.5m from the table edge, facing the table. Return positions and rotations.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of {position:[x,z], yaw}",
+          "answer": "[{position:[0,2],yaw:180},{position:[1.414,1.414],yaw:135},{position:[2,0],yaw:90},{position:[1.414,-1.414],yaw:45},{position:[0,-2],yaw:0},{position:[-1.414,-1.414],yaw:-45},{position:[-2,0],yaw:-90},{position:[-1.414,1.414],yaw:-135}]",
+          "difficulty": "hard"
+        },
+        {
+          "id": "sa11",
+          "index": 44,
+          "question": "Wrap a 3D chip (5mm × 5mm × 1mm) with bond wires to 8 pads arranged in a ring 10mm from chip center on the PCB plane. Each pad is 0.5mm wide. Give pad positions.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of [x,y]",
+          "answer": "[[10,0],[7.071,7.071],[0,10],[-7.071,7.071],[-10,0],[-7.071,-7.071],[0,-10],[7.071,-7.071]]",
+          "difficulty": "hard",
+          "results": {
+            "gpt-5.4": { "correct": false },
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "sa12",
+          "index": 45,
+          "question": "A radial menu has 8 items. The first item is at 0° (right). Arrange items clockwise. Return angles for all 8 items.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON array of angles in degrees",
+          "answer": "[0, 45, 90, 135, 180, 225, 270, 315]",
+          "difficulty": "easy",
+          "results": {
+            "claude-opus-4.7": { "correct": false },
+            "claude-sonnet-4.6": { "correct": false },
+            "gemini-3.1-pro": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "sa13",
+          "index": 46,
+          "question": "Rearrange the UI elements so every movable element is fully visible and no two movable elements overlap. You may change only the local positions of Searchbar, Tile1, Tile2, and Tile3. Do not move or rotate Backplate. Return only the objects that need to change and their new positions.",
+          "type": "spatial_arrangement",
+          "answer_format": "JSON: {element: {position: {x, y, z}}}",
+          "answer": "{\"Searchbar\":{\"position\":{\"x\":0,\"y\":22.09,\"z\":1}},\"Tile3\":{\"position\":{\"x\":25,\"y\":-5.37,\"z\":3}}}",
+          "difficulty": "hard",
+          "results": {
+            "claude-fable-5": { "correct": false },
+            "claude-opus-4.8": { "correct": false },
+            "claude-opus-4.7": { "correct": false },
+            "claude-sonnet-4.6": { "correct": false },
+            "gemini-3.5-flash": { "correct": false },
+            "gemini-3.1-pro": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false },
+            "kimi-k2.5": { "correct": false },
+            "kimi-k2.7-code": { "correct": false }
+          }
+        }
+      ]
+    },
+    {
+      "id": "relational_topological",
+      "name": "Relational & Topological",
+      "questions": [
+        {
+          "id": "rt1",
+          "index": 47,
+          "question": "Two objects: A at (0, 0, 0) and B at (3, 0, 4). Determine if B is within A's view frustum if A is looking along +Z with a 90° horizontal FOV and 60° vertical FOV.",
+          "type": "relational_topological",
+          "answer_format": "boolean",
+          "answer": true,
+          "difficulty": "medium"
+        },
+        {
+          "id": "rt2",
+          "index": 48,
+          "question": "Object A at origin, object B at (0, 0, 10). A large wall from (-5, -5, 5) to (5, 5, 6) is between them. Can A see B?",
+          "type": "relational_topological",
+          "answer_format": "boolean",
+          "answer": false,
+          "difficulty": "medium"
+        },
+        {
+          "id": "rt3",
+          "index": 49,
+          "question": "Given points: A(0,0,0), B(2,0,0), C(1,0,2). Which pair of points are closest to each other? Which pair is farthest?",
+          "type": "relational_topological",
+          "answer_format": "JSON: {closest: [string, string], farthest: [string, string]}",
+          "answer": "{\"closest\":[\"A\",\"B\"],\"farthest\":[\"B\",\"C\"]}",
+          "difficulty": "easy"
+        },
+        {
+          "id": "rt4",
+          "index": 50,
+          "question": "A mobile robot at (2, 0, 0) with forward direction +Z detects an obstacle at (2, 0, 5). To its left at (0, 0, 5) there's an open path. To its right at (4, 0, 5) there's another obstacle. Which direction can the robot safely navigate?",
+          "type": "relational_topological",
+          "answer_format": "string",
+          "answer": "Left (negative X direction)",
+          "difficulty": "easy"
+        },
+        {
+          "id": "rt5",
+          "index": 51,
+          "question": "A camera at (0, 5, 10) looks at the origin. A sphere is at (2, 3, 4). A cube is at (-1, 2, 6). Which object is closer to the camera, and which is more centered in the view?",
+          "type": "relational_topological",
+          "answer_format": "JSON: {closer, more_centered}",
+          "answer": "{\"closer\":\"cube\",\"more_centered\":\"sphere\"}",
+          "difficulty": "medium"
+        },
+        {
+          "id": "rt6",
+          "index": 52,
+          "question": "Object A is at (1, 1, 2). Object B is at (4, 1, 2). Object C is at (1, 1, -1). Which object is to the right of A (along +X) and which is behind A (along -Z)? Assume A's forward is +Z.",
+          "type": "relational_topological",
+          "answer_format": "JSON: {right, behind}",
+          "answer": "{\"right\":\"B\",\"behind\":\"C\"}",
+          "difficulty": "easy"
+        },
+        {
+          "id": "rt7",
+          "index": 53,
+          "question": "Given three points forming a triangle: P(1,0,0), Q(0,0,1), R(-1,0,0). Is point S(0,0,0) inside the triangle? Show reasoning.",
+          "type": "relational_topological",
+          "answer_format": "boolean + explanation",
+          "answer": true,
+          "difficulty": "medium"
+        },
+        {
+          "id": "rt8",
+          "index": 54,
+          "question": "Box A contains Box B if all corners of B are within A's bounds. A spans from (-2,-2,-2) to (2,2,2). B spans from (-1,-1,-1) to (1,1,1). C spans from (0,0,0) to (3,3,3). D spans from (-3,-3,-3) to (-1,-1,-1). Which boxes are contained by A?",
+          "type": "relational_topological",
+          "answer_format": "JSON array of box IDs",
+          "answer": "[\"B\"]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "rt9",
+          "index": 55,
+          "question": "A ray from origin in direction (0, 0, 1) intersects a plane defined by normal (0, 0, 1) and point (0, 0, 5). Where is the intersection point?",
+          "type": "relational_topological",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[0, 0, 5]",
+          "difficulty": "easy"
+        },
+        {
+          "id": "rt10",
+          "index": 56,
+          "question": "Two bounding boxes: Box1: [0,0,0] to [2,2,2]; Box2: [1,1,1] to [3,3,3]. Do they overlap? If so, what is the volume of the intersection?",
+          "type": "relational_topological",
+          "answer_format": "JSON: {overlap: boolean, intersection_volume: number}",
+          "answer": "{\"overlap\":true,\"intersection_volume\":1}",
+          "difficulty": "medium"
+        },
+        {
+          "id": "rt11",
+          "index": 57,
+          "question": "A directed graph of rooms: Kitchen→Hallway, Hallway→LivingRoom, Hallway→Bedroom, LivingRoom→Balcony. What is the shortest path from Kitchen to Balcony?",
+          "type": "relational_topological",
+          "answer_format": "string with arrows",
+          "answer": "Kitchen → Hallway → LivingRoom → Balcony",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "id": "hierarchical_structuring",
+      "name": "Hierarchical Structuring",
+      "questions": [
+        {
+          "id": "hs1",
+          "index": 58,
+          "question": "A car has a body with 4 wheel children. Each wheel is at a local position relative to body: FrontLeft(-1.5, -0.3, 2), FrontRight(1.5, -0.3, 2), RearLeft(-1.5, -0.3, -2), RearRight(1.5, -0.3, -2). The body is at world position (10, 0, 10). Give the world positions of all 4 wheels.",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON: {wheel_name: [x,y,z]}",
+          "answer": "{\"FrontLeft\":[8.5,-0.3,12],\"FrontRight\":[11.5,-0.3,12],\"RearLeft\":[8.5,-0.3,8],\"RearRight\":[11.5,-0.3,8]}",
+          "difficulty": "medium"
+        },
+        {
+          "id": "hs2",
+          "index": 59,
+          "question": "If the parent object in a scene graph is rotated 45° around Y, and a child object is at local position (1, 0, 0), what is the child's world position?",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[0.707, 0, 0.707]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "hs3",
+          "index": 60,
+          "question": "A robot arm has 3 joints: Shoulder at (0, 0, 0), Elbow at (0, 2, 0) relative to Shoulder, and Hand at (0, 0, 1.5) relative to Elbow. Shoulder rotates 30° around Z. What's the world position of the Hand?",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[-1.75, 3.031, 0]",
+          "difficulty": "hard"
+        },
+        {
+          "id": "hs4",
+          "index": 61,
+          "question": "If a parent is scaled by 2 uniformly and a child has local position (1, 2, 3), what is the child's world position?",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[2, 4, 6]",
+          "difficulty": "easy"
+        },
+        {
+          "id": "hs5",
+          "index": 62,
+          "question": "A character skeleton: Hips at world (0, 1, 0), Spine offset (0, 0.5, 0) from Hips, LeftArm offset (0.3, 0.4, 0) from Spine, LeftHand offset (0, 0, 0.8) from LeftArm. If the character rotates 90° around Y, what's the world position of the LeftHand?",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[-0.8, 1.9, 0.3]",
+          "difficulty": "hard"
+        },
+        {
+          "id": "hs6",
+          "index": 63,
+          "question": "A solar system: Sun at origin, Earth orbit radius 10, Moon orbit radius 2 from Earth. Earth is at angle 0° around Sun, Moon at angle 90° around Earth. Give Earth and Moon world positions.",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON: {earth: [x,y,z], moon: [x,y,z]}",
+          "answer": "{\"earth\":[10,0,0],\"moon\":[10,0,2]}",
+          "difficulty": "medium"
+        },
+        {
+          "id": "hs7",
+          "index": 64,
+          "question": "If the parent object is destroyed, its children continue to exist in world space at their current world transforms. A parent at (5, 0, 0) with rotation (0, 0, 0) has a child at local (1, 0, 1). After the parent is destroyed, where is the child?",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[6, 0, 1]",
+          "difficulty": "medium"
+        },
+        {
+          "id": "hs8",
+          "index": 65,
+          "question": "A nested group structure: Group A at world (0, 0, 0) with Group B at local (2, 0, 0) which has Group C at local (0, 0, 3) which has an Object at local (1, 0, 0). Group A rotates 90° around Y. What's the world position of the Object?",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[0, 0, 5]",
+          "difficulty": "hard"
+        },
+        {
+          "id": "hs9",
+          "index": 66,
+          "question": "A pivot point for rotation is at local position (0.5, 0, 0) relative to a 1m cube centered at origin. If the cube rotates 90° around Y around this pivot, what is the world position of the cube's center?",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[-0.5, 0, 0.5]",
+          "difficulty": "hard"
+        },
+        {
+          "id": "hs10",
+          "index": 67,
+          "question": "A building has floors at y=0, 3, 6, 9. Each floor has rooms defined in local coordinates (0,0,0) to (10,0,10). A desk in the 3rd floor room is at local (2, 0, 3). What's the desk's world position?",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[2, 6, 3]",
+          "difficulty": "easy"
+        },
+        {
+          "id": "hs11",
+          "index": 68,
+          "question": "Given the scene graph: Root→CarBody→[WheelFL, WheelFR, WheelRL, WheelRR]. WheelFR has local (1.2, -0.2, 1.5). If the CarBody has a non-uniform scale of (0.5, 1, 0.5), what's the world position of WheelFR? Root position is (0, 0, 0), CarBody local position is (0, 0.3, 0).",
+          "type": "hierarchical_structuring",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[0.6, 0.1, 0.75]",
+          "difficulty": "hard",
+          "results": {}
+        }
+      ]
+    },
+    {
+      "id": "linear_algebra",
+      "name": "Linear Algebra & Vector Methods",
+      "description": "The hardest category — all models struggled significantly",
+      "questions": [
+        {
+          "id": "la1",
+          "index": 69,
+          "question": "Calculate the dot product of vectors a = (3, -2, 1) and b = (1, 4, -2). Is the angle between them acute or obtuse?",
+          "type": "vector_methods",
+          "answer_format": "JSON: {dot: number, angle_type: string}",
+          "answer": "{\"dot\":-7,\"angle_type\":\"obtuse\"}",
+          "difficulty": "easy"
+        },
+        {
+          "id": "la2",
+          "index": 70,
+          "question": "Calculate the cross product of a = (1, 0, 0) and b = (0, 1, 0). What direction does the result point?",
+          "type": "vector_methods",
+          "answer_format": "JSON: {cross: [x,y,z], direction: string}",
+          "answer": "{\"cross\":[0,0,1],\"direction\":\"+Z (up/forward depending on convention)\"}",
+          "difficulty": "easy"
+        },
+        {
+          "id": "la3",
+          "index": 71,
+          "question": "A vector v = (3, 4, 0). Compute its unit vector (normalized).",
+          "type": "vector_methods",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[0.6, 0.8, 0]",
+          "difficulty": "easy"
+        },
+        {
+          "id": "la4",
+          "index": 72,
+          "question": "Reflect vector v = (1, 0, -1) across the plane with normal n = (0, 1, 0). Return the reflected vector.",
+          "type": "vector_methods",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[1, 0, -1]",
+          "difficulty": "medium",
+          "results": {
+            "gemini-3.5-flash": { "correct": false },
+            "claude-opus-4.7": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "la5",
+          "index": 73,
+          "question": "Project point P = (2, 1, 3) onto the line through origin in direction d = (1, 0, 1). Give the projected point.",
+          "type": "vector_methods",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[2.5, 0, 2.5]",
+          "difficulty": "medium",
+          "results": {
+            "gemini-3.5-flash": { "correct": false },
+            "claude-opus-4.7": { "correct": false },
+            "claude-sonnet-4.6": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "la6",
+          "index": 74,
+          "question": "Calculate the signed yaw angle (in radians) from direction A = (1, 0, 0) to direction B = (0, 0, 1) about the Y axis. Use right-hand rule with +Y up.",
+          "type": "vector_methods",
+          "answer_format": "number (radians)",
+          "answer": 1.571,
+          "difficulty": "hard",
+          "results": {}
+        },
+        {
+          "id": "la7",
+          "index": 75,
+          "question": "A character facing direction f = (0, 0, 1) needs to move left (negative X world space). Calculate the left strafe vector. The character's up is (0, 1, 0).",
+          "type": "vector_methods",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[-1, 0, 0]",
+          "difficulty": "medium",
+          "results": {}
+        },
+        {
+          "id": "la8",
+          "index": 76,
+          "question": "A projectile moving along direction v = (2, 1, 0) hits a wall with normal n = (1, 0, 0). Calculate the ricochet (reflection) direction.",
+          "type": "vector_methods",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[-2, 1, 0]",
+          "difficulty": "medium",
+          "results": {
+            "claude-opus-4.7": { "correct": false },
+            "claude-sonnet-4.6": { "correct": false },
+            "gemini-3.1-pro": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "la9",
+          "index": 77,
+          "question": "A car on a slope slides down the incline direction. The slope normal is n = (0, 0.707, 0.707). Calculate the slide vector for a car under gravity g = (0, -1, 0). Project gravity onto the slope plane.",
+          "type": "vector_methods",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[0, -0.5, 0.5]",
+          "difficulty": "hard",
+          "results": {
+            "claude-opus-4.8": { "correct": false },
+            "claude-opus-4.7": { "correct": false },
+            "claude-sonnet-4.6": { "correct": false },
+            "gemini-3.5-flash": { "correct": false },
+            "gemini-3.1-pro": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "la10",
+          "index": 78,
+          "question": "Project point P = (1, 2, 3) onto the infinite line passing through points A = (0, 0, 0) and B = (2, 2, 0). Give the projected point.",
+          "type": "vector_methods",
+          "answer_format": "JSON [x,y,z]",
+          "answer": "[1.5, 1.5, 0]",
+          "difficulty": "hard",
+          "results": {
+            "claude-opus-4.7": { "correct": false },
+            "claude-sonnet-4.6": { "correct": false },
+            "gemini-3.1-pro": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "la11",
+          "index": 79,
+          "question": "An AI guard in a stealth game should spot the player only if the player is inside the guard's vision cone. Inputs: eye_pos, guard_forward, player_pos, half_fov_deg. Write a JSON DSL program (not computed answer) with steps: compute to_player vector, normalize it, normalize guard_forward, compute dot product, compute cos of half_fov, compare.",
+          "type": "vector_methods",
+          "answer_format": "JSON DSL program",
+          "answer": "{\"return\":\"visible\",\"steps\":[{\"out\":\"to_player\",\"op\":\"sub\",\"args\":[\"player_pos\",\"eye_pos\"]},{\"out\":\"dir_n\",\"op\":\"normalize\",\"args\":[\"to_player\"]},{\"out\":\"guard_forward_n\",\"op\":\"normalize\",\"args\":[\"guard_forward\"]},{\"out\":\"score\",\"op\":\"dot\",\"args\":[\"guard_forward_n\",\"dir_n\"]},{\"out\":\"limit\",\"op\":\"cos_deg\",\"args\":[\"half_fov_deg\"]},{\"out\":\"visible\",\"op\":\"gte\",\"args\":[\"score\",\"limit\"]}]}",
+          "difficulty": "hard",
+          "results": {
+            "gemini-3.5-flash": { "correct": false },
+            "claude-opus-4.7": { "correct": false },
+            "claude-sonnet-4.6": { "correct": false },
+            "gemini-3.1-pro": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false }
+          }
+        },
+        {
+          "id": "la12",
+          "index": 80,
+          "question": "Given the normal of a plane n = (0.577, 0.577, 0.577) and a point on the plane P0 = (1, 0, 0), find the distance from origin to the plane.",
+          "type": "vector_methods",
+          "answer_format": "number",
+          "answer": 0.577,
+          "difficulty": "medium",
+          "results": {
+            "gemini-3.5-flash": { "correct": false },
+            "claude-opus-4.8": { "correct": false },
+            "claude-opus-4.7": { "correct": false },
+            "claude-sonnet-4.6": { "correct": false },
+            "gemini-3.1-pro": { "correct": false },
+            "gpt-5.5": { "correct": false },
+            "gpt-5.4": { "correct": false },
+            "qwen-3.6-plus": { "correct": false },
+            "gemma-4-e4b": { "correct": false },
+            "minimax-m2.7": { "correct": false },
+            "deepseek-v4-pro": { "correct": false },
+            "kimi-k2.6": { "correct": false },
+            "kimi-k2.5": { "correct": false },
+            "kimi-k2.7-code": { "correct": false }
+          }
+        }
+      ]
+    }
+  ]
+}

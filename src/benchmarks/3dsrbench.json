@@ -1,0 +1,81 @@
+{
+  "name": "3DSRBench",
+  "version": "1.0",
+  "description": "The first comprehensive 3D spatial reasoning benchmark for Large Multimodal Models. 2,762 manually annotated VQA instances across 4 categories on real (MS-COCO) and synthetic (HSSD) images.",
+  "paper": "https://arxiv.org/abs/2412.07825",
+  "paper_title": "3DSRBench: A Comprehensive 3D Spatial Reasoning Benchmark",
+  "repository": "https://github.com/ccvl/3DSRBench",
+  "results_url": "https://3dsrbench.github.io/",
+  "author": "Wufei Ma, Haoyu Chen, Guofeng Zhang et al. (JHU, CMU, ARL)",
+  "date": "2024-12-10",
+  "logo": "ICCV 2025",
+  "short_label": "3DSRBench",
+  "question_types": [
+    {"id": "height", "label": "Height", "description": "Object 3D location — is object A higher/lower than object B?", "count": 690, "color": "#3498db"},
+    {"id": "location", "label": "Location", "description": "Object 3D location + ground plane — is object A left/right/in front/behind of B?", "count": 690, "color": "#2ecc71"},
+    {"id": "orientation", "label": "Orientation", "description": "Object 3D poses + camera extrinsics — which direction is the object facing?", "count": 691, "color": "#e74c3c"},
+    {"id": "multi_object", "label": "Multi-Object", "description": "Combinations of height, location, and orientation reasoning", "count": 691, "color": "#9b59b6"}
+  ],
+  "models": [
+    {"id": "gemini-pro", "name": "Gemini-Pro", "overall": 49.1, "overall_raw": "49.1%"},
+    {"id": "llava-next-8b", "name": "LLaVA-NeXT-8B", "overall": 49.6, "overall_raw": "49.6%"},
+    {"id": "gpt-4o", "name": "GPT-4o", "overall": 45.3, "overall_raw": "45.3%"},
+    {"id": "claude-sonnet", "name": "Claude-Sonnet", "overall": 46.9, "overall_raw": "46.9%"},
+    {"id": "cambrian-1-8b", "name": "Cambrian-1-8B", "overall": 44.1, "overall_raw": "44.1%"},
+    {"id": "gemini-flash", "name": "Gemini-Flash", "overall": 39.2, "overall_raw": "39.2%"},
+    {"id": "gpt-4o-mini", "name": "GPT-4o-mini", "overall": 39.1, "overall_raw": "39.1%"},
+    {"id": "llava-v1.5-7b", "name": "LLaVA-v1.5-7B", "overall": 36.8, "overall_raw": "36.8%"},
+    {"id": "random", "name": "Random Baseline", "overall": 20.9, "overall_raw": "20.9%"}
+  ],
+  "note": "Human intuition baseline: ~90%. All models significantly below human level. Orientation is the hardest category across all models.",
+  "categories": [
+    {
+      "id": "height",
+      "name": "Height",
+      "description": "Judging which object is higher/lower in 3D space",
+      "questions": [
+        {"id": "h1", "index": 1, "question": "In this image, is the traffic light higher or lower than the pedestrian? Consider 3D spatial position, not 2D projection.", "type": "height", "answer_format": "Multiple choice", "answer": "Higher", "difficulty": "medium"},
+        {"id": "h2", "index": 2, "question": "Is the ceiling lamp higher than the top of the bookshelf? Consider full 3D extent of both objects.", "type": "height", "answer_format": "Multiple choice", "answer": "Yes", "difficulty": "easy"},
+        {"id": "h3", "index": 3, "question": "Which object is lower in 3D space: the window sill or the table surface?", "type": "height", "answer_format": "Multiple choice", "answer": "Table surface", "difficulty": "easy"},
+        {"id": "h4", "index": 4, "question": "Rank these objects from highest to lowest in 3D space: street lamp, car roof, bicycle seat, fire hydrant.", "type": "height", "answer_format": "Ordered list", "answer": "Street lamp > car roof > bicycle seat > fire hydrant", "difficulty": "medium"},
+        {"id": "h5", "index": 5, "question": "Is the top of the door frame higher than the bottom of the hanging sign? Consider their actual 3D positions.", "type": "height", "answer_format": "Boolean", "answer": "Yes", "difficulty": "hard"}
+      ]
+    },
+    {
+      "id": "location",
+      "name": "Location",
+      "description": "Spatial relationships relative to ground plane and other objects",
+      "questions": [
+        {"id": "l1", "index": 6, "question": "Is the chair to the left or right of the desk from the camera's perspective?", "type": "location", "answer_format": "Direction", "answer": "Left", "difficulty": "easy"},
+        {"id": "l2", "index": 7, "question": "Which is closer to the camera: the stop sign or the mailbox? Use 3D depth, not 2D size.", "type": "location", "answer_format": "Multiple choice", "answer": "Stop sign", "difficulty": "medium"},
+        {"id": "l3", "index": 8, "question": "Is the fire hydrant in front of or behind the parked car?", "type": "location", "answer_format": "Direction", "answer": "In front of", "difficulty": "easy"},
+        {"id": "l4", "index": 9, "question": "From a bird's-eye view, describe the relative positions of the bench, the tree, and the trash can.", "type": "location", "answer_format": "Description", "answer": "Tree is behind bench, trash can is to the right of bench", "difficulty": "hard"},
+        {"id": "l5", "index": 10, "question": "Is the doorway to the left or right of the window? Answer relative to the room's floor plan.", "type": "location", "answer_format": "Direction", "answer": "Right", "difficulty": "medium"}
+      ]
+    },
+    {
+      "id": "orientation",
+      "name": "Orientation",
+      "description": "Object 3D poses and camera viewpoint understanding — the hardest category",
+      "questions": [
+        {"id": "o1", "index": 11, "question": "Which direction is the person facing relative to the camera? (toward, away, left, right)", "type": "orientation", "answer_format": "Direction", "answer": "Away", "difficulty": "medium"},
+        {"id": "o2", "index": 12, "question": "What is the approximate angle between the car's heading direction and the road direction?", "type": "orientation", "answer_format": "Degrees", "answer": "15 degrees", "difficulty": "hard"},
+        {"id": "o3", "index": 13, "question": "Is the chair facing toward or away from the table?", "type": "orientation", "answer_format": "Direction", "answer": "Toward", "difficulty": "medium"},
+        {"id": "o4", "index": 14, "question": "From the camera's viewpoint, is the front of the building visible, or is this a side/rear view?", "type": "orientation", "answer_format": "Multiple choice", "answer": "Side view", "difficulty": "hard"},
+        {"id": "o5", "index": 15, "question": "If the person turned 90 degrees to their right, which direction would they face relative to the camera?", "type": "orientation", "answer_format": "Direction", "answer": "Toward camera", "difficulty": "hard"}
+      ]
+    },
+    {
+      "id": "multi_object",
+      "name": "Multi-Object",
+      "description": "Combined spatial reasoning involving height, location, and orientation simultaneously",
+      "questions": [
+        {"id": "mo1", "index": 16, "question": "Which object is both to the right of and lower than the window: the sofa or the lamp?", "type": "multi_object", "answer_format": "Multiple choice", "answer": "Sofa", "difficulty": "hard"},
+        {"id": "mo2", "index": 17, "question": "Describe the spatial relationship: Person A is standing in front of and to the left of Person B, who is facing away. If Person B turns around, would they see Person A?", "type": "multi_object", "answer_format": "Boolean + reason", "answer": "Yes — Person A is in Person B's field of view after turning", "difficulty": "hard"},
+        {"id": "mo3", "index": 18, "question": "Order these objects by height, then determine which are on the left side of the image and which are on the right.", "type": "multi_object", "answer_format": "Structured answer", "answer": "Tallest to shortest: lamp, chair back, table. Left: lamp. Right: chair, table.", "difficulty": "hard"},
+        {"id": "mo4", "index": 19, "question": "The cup is on the table in front of the person. If the person pushes the cup 30cm to their right, would it be closer to the plate or the napkin?", "type": "multi_object", "answer_format": "Multiple choice", "answer": "Closer to the plate", "difficulty": "hard"},
+        {"id": "mo5", "index": 20, "question": "Three objects: a vase on a shelf, a painting on the wall above it, and a rug on the floor below. Which two are vertically aligned?", "type": "multi_object", "answer_format": "Multiple choice", "answer": "Vase and painting", "difficulty": "medium"}
+      ]
+    }
+  ]
+}
