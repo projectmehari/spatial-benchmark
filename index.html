@@ -350,8 +350,25 @@
     }
     .subscribe-title{
       font-family:var(--font-serif);font-size:28px;
-      font-weight:300;margin-bottom:12px;
+      font-weight:300;margin-bottom:20px;
     }
+    .subscribe-steps{
+      display:flex;gap:16px;justify-content:center;
+      margin-bottom:20px;flex-wrap:wrap;
+    }
+    .sub-step{
+      display:flex;align-items:center;gap:8px;
+      font-family:var(--font-mono);font-size:10px;
+      color:var(--text-dim);
+    }
+    .sub-step-num{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:22px;height:22px;border-radius:50%;
+      background:var(--lime);color:var(--bg);
+      font-size:9px;font-weight:500;flex-shrink:0;
+    }
+    .sub-step-text{text-align:left}
+    .sub-step-text code{font-size:8px}
     .subscribe-text{
       font-family:var(--font-mono);font-size:10px;
       color:var(--text-dim);line-height:1.7;margin-bottom:24px;

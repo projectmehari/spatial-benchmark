@@ -1,17 +1,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import snapData from './benchmarks/snap-spatial.json' with { type: 'json' };
-import wmbData from './benchmarks/world-model-bench.json' with { type: 'json' };
-import tdsrData from './benchmarks/3dsrbench.json' with { type: 'json' };
-import snorkelData from './benchmarks/snorkel-spatial.json' with { type: 'json' };
 
-/* ── Benchmark Registry ── */
-const BENCHMARKS = [
-  { id: 'snap',     label: 'Snap Specs',        data: snapData,     color: '#8aba1a' },
-  { id: 'wmb',      label: 'WorldModelBench',    data: wmbData,      color: '#3498db' },
-  { id: 'tdsr',     label: '3DSRBench',          data: tdsrData,     color: '#e74c3c' },
-  { id: 'snorkel',  label: 'SnorkelSpatial',     data: snorkelData,  color: '#9b59b6' },
-];
+/* ── Auto-discover benchmarks from src/benchmarks/*.json ── */
+const benchFiles = import.meta.glob('./benchmarks/*.json', { eager: true, import: 'default' });
+
+const COLORS = ['#8aba1a','#3498db','#e74c3c','#9b59b6','#f1c40f','#1abc9c','#e67e22','#2ecc71'];
+
+const BENCHMARKS = Object.entries(benchFiles).map(([path, data], i) => ({
+  id: path.match(/([^/]+)\.json$/)[1],
+  label: data.short_label || data.name,
+  data,
+  color: data.color || COLORS[i % COLORS.length],
+}));
 
 /* ── App State ── */
 const state = {
@@ -393,15 +393,29 @@ function renderApp() {
 
     <!-- SUBSCRIBE / TEMPLATE CTA -->
     <div class="section subscribe-section" id="subscribe">
-      <div class="section-label">04 · Visualize Your Own Benchmark</div>
+      <div class="section-label">04 · Add Your Own Benchmark</div>
       <div class="subscribe-inner">
-        <h2 class="subscribe-title">Want to use this template for your benchmark?</h2>
-        <p class="subscribe-text">Fork the <a href="https://github.com/projectmehari/spatial-benchmark" target="_blank">GitHub repo</a>, edit <code>benchmarks/</code> JSON files, and deploy. No coding required.</p>
+        <h2 class="subscribe-title">Adding a new benchmark is one file</h2>
+        <div class="subscribe-steps">
+          <div class="sub-step">
+            <span class="sub-step-num">1</span>
+            <span class="sub-step-text">Fork the <a href="https://github.com/projectmehari/spatial-benchmark" target="_blank">GitHub repo</a></span>
+          </div>
+          <div class="sub-step">
+            <span class="sub-step-num">2</span>
+            <span class="sub-step-text">Drop a <code>.json</code> file into <code>src/benchmarks/</code></span>
+          </div>
+          <div class="sub-step">
+            <span class="sub-step-num">3</span>
+            <span class="sub-step-text">Deploy on Vercel — the tab appears automatically</span>
+          </div>
+        </div>
+        <p class="subscribe-text">No JavaScript edits needed. Just match the schema: <code>models</code>, <code>question_types</code>, <code>categories</code> with <code>questions</code>. See <code>src/benchmarks/snap-spatial.json</code> for the format.</p>
         <div class="subscribe-actions">
           <a class="sub-btn sub-btn-primary" href="https://github.com/projectmehari/spatial-benchmark" target="_blank">Fork on GitHub →</a>
-          <a class="sub-btn sub-btn-secondary" href="https://spatial-index.xyz" target="_blank">Learn about Spatial Index ↗</a>
+          <a class="sub-btn sub-btn-secondary" href="https://github.com/projectmehari/spatial-benchmark/tree/main/src/benchmarks" target="_blank">View benchmark files ↗</a>
         </div>
-        <p class="subscribe-footnote">New benchmark data added regularly. Have one to contribute? <a href="https://github.com/projectmehari/spatial-benchmark/issues/new" target="_blank">Open an issue</a>.</p>
+        <p class="subscribe-footnote">New benchmarks added regularly. Have one to contribute? <a href="https://github.com/projectmehari/spatial-benchmark/issues/new" target="_blank">Open an issue</a>.</p>
       </div>
     </div>
 

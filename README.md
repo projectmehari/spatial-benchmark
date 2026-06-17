@@ -19,16 +19,25 @@ Then open http://localhost:3000.
 
 ## How to Add Your Own Benchmark
 
-### 1. Edit `benchmark-data.json`
+### One file, no code
 
-The entire benchmark is defined in a single JSON file. Here's what to change:
+1. **Fork** this repo
+2. **Add a `.json` file** to `src/benchmarks/`
+3. **Deploy** on Vercel — the tab appears automatically
+
+That's it. `import.meta.glob` auto-discovers every JSON file in `src/benchmarks/` and creates a tab for it. No JavaScript edits needed.
+
+### Benchmark JSON Schema
 
 ```jsonc
 {
   "name": "Your Benchmark Name",
+  "short_label": "Short Tab Label",
   "paper": "https://link-to-your-paper",
   "paper_title": "Your Paper Title",
   "author": "Your Name / Lab",
+  "description": "A brief summary of what this benchmark tests.",
+  "note": "Optional: key insight about results (shown below description).",
 
   "question_types": [
     // Define your question categories with colors
@@ -36,7 +45,7 @@ The entire benchmark is defined in a single JSON file. Here's what to change:
   ],
 
   "models": [
-    // List models you evaluated
+    // List models you evaluated, sorted by performance
     { "id": "my-model", "name": "My Model v1", "overall": 85.0, "overall_raw": "17/20" }
   ],
 
@@ -44,12 +53,13 @@ The entire benchmark is defined in a single JSON file. Here's what to change:
     {
       "id": "my-category",
       "name": "My Category",
+      "description": "Optional: description of what this category tests.",
       "questions": [
         {
           "id": "q1",
           "index": 1,
           "question": "Your question text here...",
-          "type": "coordinate_math",  // See question types below
+          "type": "my-category",  // Must match a question_types id
           "answer_format": "JSON [x,y,z]",
           "answer": "[1, 2, 3]",
           "difficulty": "medium",
@@ -64,21 +74,24 @@ The entire benchmark is defined in a single JSON file. Here's what to change:
 }
 ```
 
-### 2. Question Types
+### Question Types (3D Visualizations)
 
-The template provides pre-built Three.js visualizations for these question types. Match your questions to the closest type:
+Each question's `type` field maps to a pre-built Three.js visualization. The template provides these visualization types:
 
 | Type | 3D Visualization | Best For |
 |------|-----------------|----------|
-| `coordinate_math` | 3D coordinate axes + sample points | Point positions, distances, interpolation |
-| `transformations` | Dual coordinate frames (local/world) | Rotations, Euler angles, local-to-world |
-| `constraint_satisfaction` | Bounding box with packed objects | Packing, non-overlap, containment |
-| `spatial_arrangement` | 2D grid layout with positioned items | UI layout, spatial arrangement |
+| `coordinate_math`, `vector_methods`, `absolute_location`, `tile_query`, `absolute_orientation`, `relative` | 3D coordinate axes + sample points | Point positions, distances, spatial queries |
+| `transformations`, `orientation` | Dual coordinate frames (local/world) | Rotations, Euler angles, local-to-world |
+| `constraint_satisfaction`, `height`, `location` | Bounding box with packed objects | Packing, non-overlap, containment |
+| `spatial_arrangement`, `multi_object` | 2D grid layout with positioned items | Layout, arrangement, multi-object |
 | `relational_topological` | Graph with nodes + edges | Occlusion, relations, topology |
 | `hierarchical_structuring` | Tree structure with parent-child links | Scene graphs, hierarchies |
-| `vector_methods` | 3D arrows + vector gizmos | Dot/cross products, projections, reflections |
+| `instruction_following`, `commonsense` | Film strip / timeline frames | Video instruction evaluation |
+| `physics_adherence` | Physics simulation visual | Physical law adherence |
 
-### 3. Deploy
+**New visualization types** can be added by extending the `switch (q.type)` block in `src/main.js`. The mapping is flexible — multiple types can share the same visualization.
+
+### Custom Visualizations
 
 **One-click Vercel deploy:**
 
@@ -116,10 +129,14 @@ case 'my_custom_type': {
 
 ```
 spatial-benchmark/
-├── benchmark-data.json    ← YOUR DATA HERE
-├── index.html             ← Page shell
 ├── src/
-│   └── main.js            ← App logic + visualization components
+│   ├── benchmarks/          ← YOUR DATA HERE — drop .json files
+│   │   ├── snap-spatial.json
+│   │   ├── world-model-bench.json
+│   │   ├── 3dsrbench.json
+│   │   └── snorkel-spatial.json
+│   └── main.js              ← App logic + visualization components
+├── index.html               ← Page shell
 ├── package.json
 ├── vite.config.js
 ├── vercel.json

@@ -8,6 +8,7 @@
   "results_url": "https://specs-devs.github.io/spatial-benchmark/",
   "author": "Ilter Canberk / Snap Specs",
   "date": "2026-06-14",
+  "short_label": "Snap",
   "question_types": [
     {
       "id": "coordinate_math",
