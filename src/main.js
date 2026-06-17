@@ -540,7 +540,7 @@ function renderCategory(catId) {
 
   // Build 3D scenes for open questions
   container.querySelectorAll('.q-3d-placeholder').forEach(el => {
-    const qid = el.getAttribute('data-qid-3d');
+    const qid = el.getAttribute('data-qid3d');
     const q = cat.questions.find(x => x.id === qid);
     if (q) {
       const vis = buildQuestionScene(q);
