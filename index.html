@@ -23,6 +23,29 @@
       --font-serif:"Cormorant Garamond", serif;
       --font-mono: "Geist Mono", monospace;
       --ease:      cubic-bezier(0.25,0.46,0.45,0.94);
+      --topbar-bg: linear-gradient(to bottom,rgba(13,26,4,0.98),rgba(13,26,4,0.85));
+      --scanline-opacity: 0.06;
+      --canvas-bg: rgba(0,0,0,0.3);
+      --answer-bg: rgba(0,0,0,0.2);
+      --scrollbar-thumb: #1e3a0f;
+    }
+
+    [data-theme="light"] {
+      --bg:        #f8f5ee;
+      --lime:      #5a8a1a;
+      --lime-dim:  rgba(90,138,26,0.08);
+      --lime-glow: rgba(90,138,26,0.1);
+      --green-dk:  #d4e0c4;
+      --text:      #1a2e1a;
+      --text-dim:  #4a6a4a;
+      --text-muted:#8aa08a;
+      --border:    rgba(90,138,26,0.15);
+      --border-faint: rgba(90,138,26,0.06);
+      --topbar-bg: linear-gradient(to bottom,rgba(248,245,238,0.98),rgba(248,245,238,0.92));
+      --scanline-opacity: 0;
+      --canvas-bg: rgba(0,0,0,0.05);
+      --answer-bg: rgba(0,0,0,0.04);
+      --scrollbar-thumb: #c0c8b0;
     }
     *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
     html{scroll-behavior:smooth}
@@ -35,7 +58,7 @@
     }
     body::after{
       content:'';position:fixed;inset:0;z-index:1;
-      background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);
+      background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,var(--scanline-opacity)) 2px,rgba(0,0,0,var(--scanline-opacity)) 4px);
       pointer-events:none;
     }
     a{color:var(--lime);text-decoration:none;transition:color .2s}
@@ -47,7 +70,7 @@
       display:flex;justify-content:space-between;align-items:center;
       padding:16px 32px;
       border-bottom:1px solid var(--border);
-      background:linear-gradient(to bottom,rgba(13,26,4,0.98),rgba(13,26,4,0.85));
+      background:var(--topbar-bg);
       backdrop-filter:blur(12px);
     }
     .topbar-left{
@@ -66,6 +89,12 @@
       color:var(--text-dim);
     }
     .topbar-right a{color:var(--text-dim)}
+    .theme-toggle{
+      font-family:var(--font-mono);font-size:13px;cursor:crosshair;
+      color:var(--text-dim);transition:color .2s;vertical-align:middle;
+      opacity:0.6;
+    }
+    .theme-toggle:hover{opacity:1;color:var(--lime)}
 
     /* ── HERO ── */
     .hero{
@@ -175,7 +204,7 @@
     .cell-high{background:rgba(46,204,113,0.25);color:#2ecc71}
     .cell-mid{background:rgba(241,196,15,0.2);color:#f1c40f}
     .cell-low{background:rgba(231,76,60,0.2);color:#e74c3c}
-    .cell-zero{background:rgba(231,76,60,0.08);color:#4a7a1a}
+    .cell-zero{background:rgba(231,76,60,0.08);color:var(--text-muted)}
 
     /* ── CATEGORY NAV ── */
     .cat-nav{
@@ -236,7 +265,7 @@
     @media(max-width:700px){.q-detail-grid{grid-template-columns:1fr}}
     .q-3d-container{
       width:100%;height:280px;
-      background:rgba(0,0,0,0.3);
+      background:var(--canvas-bg);
       border:1px solid var(--border-faint);border-radius:2px;
       overflow:hidden;position:relative;
     }
@@ -248,7 +277,7 @@
     .q-info strong{color:var(--text)}
     .q-answer{
       margin-top:12px;padding:12px;
-      background:rgba(0,0,0,0.2);
+      background:var(--answer-bg);
       border:1px solid var(--border-faint);
       font-family:var(--font-mono);font-size:9px;
       color:var(--text-dim);line-height:1.6;
@@ -283,7 +312,7 @@
     /* ── SCROLLBAR ── */
     ::-webkit-scrollbar{width:4px}
     ::-webkit-scrollbar-track{background:transparent}
-    ::-webkit-scrollbar-thumb{background:var(--green-dk);border-radius:2px}
+    ::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb);border-radius:2px}
   </style>
 </head>
 <body>
@@ -295,12 +324,38 @@
   <header class="topbar">
     <div class="topbar-left"><a href="https://spatial-index.xyz">← Spatial Index</a></div>
     <span class="topbar-center">Benchmark · Snap Spatial Intelligence</span>
-    <div class="topbar-right"><a href="https://github.com/specs-devs/spatial-benchmark" target="_blank">GitHub ↗</a></div>
+    <div class="topbar-right">
+      <span class="theme-toggle" id="themeToggle" style="cursor:crosshair;margin-right:16px;font-size:11px" title="Toggle light/dark mode">◐</span>
+      <a href="https://github.com/specs-devs/spatial-benchmark" target="_blank">GitHub ↗</a>
+    </div>
   </header>
 
   <!-- App mount -->
   <div id="app"></div>
 
   <script type="module" src="/src/main.js"></script>
+  <script>
+    // Theme toggle — inline so it runs before the page paints
+    (function() {
+      const saved = localStorage.getItem('si-theme');
+      if (saved === 'light') document.body.setAttribute('data-theme', 'light');
+    })();
+    document.addEventListener('DOMContentLoaded', function() {
+      const toggle = document.getElementById('themeToggle');
+      if (!toggle) return;
+      toggle.addEventListener('click', function() {
+        const isLight = document.body.getAttribute('data-theme') === 'light';
+        if (isLight) {
+          document.body.removeAttribute('data-theme');
+          localStorage.setItem('si-theme', 'dark');
+        } else {
+          document.body.setAttribute('data-theme', 'light');
+          localStorage.setItem('si-theme', 'light');
+        }
+        // Update Three.js background scene if loaded
+        if (window.__updateBgTheme) window.__updateBgTheme();
+      });
+    });
+  </script>
 </body>
 </html>

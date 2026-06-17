@@ -31,6 +31,11 @@ function initBackground() {
   renderer.setClearColor(0x000000, 0);
   $threeContainer.appendChild(renderer.domElement);
 
+  const isLight = () => document.body.getAttribute('data-theme') === 'light';
+  const gridColor = () => isLight() ? 0xc0c8b0 : 0x1e3a0f;
+  const icoColor = () => isLight() ? 0xc0c8b0 : 0x1a3a0a;
+  const starOp = () => isLight() ? 0.15 : 0.6;
+
   // Stars
   const starGeo = new THREE.BufferGeometry();
   const starCount = 800;
@@ -49,12 +54,12 @@ function initBackground() {
   starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
-    size: 0.12, vertexColors: true, transparent: true, opacity: 0.6,
+    size: 0.12, vertexColors: true, transparent: true, opacity: starOp(),
   }));
   scene.add(stars);
 
   // Grid
-  const gridHelper = new THREE.GridHelper(14, 14, 0x1e3a0f, 0x1e3a0f);
+  const gridHelper = new THREE.GridHelper(14, 14, gridColor(), gridColor());
   gridHelper.position.y = -2;
   scene.add(gridHelper);
 
@@ -62,7 +67,7 @@ function initBackground() {
   const ico = new THREE.Mesh(
     new THREE.IcosahedronGeometry(3, 0),
     new THREE.MeshBasicMaterial({
-      wireframe: true, color: 0x1a3a0a, transparent: true, opacity: 0.15,
+      wireframe: true, color: icoColor(), transparent: true, opacity: 0.15,
     })
   );
   ico.position.y = 0.5;
@@ -71,6 +76,13 @@ function initBackground() {
   state.backgroundScene = scene;
   state.bgCamera = camera;
   state.bgRenderer = renderer;
+
+  window.__updateBgTheme = () => {
+    const light = document.body.getAttribute('data-theme') === 'light';
+    stars.material.opacity = light ? 0.15 : 0.6;
+    gridHelper.setColors(gridColor(), gridColor());
+    ico.material.color.setHex(icoColor());
+  };
 
   function animate() {
     requestAnimationFrame(animate);
