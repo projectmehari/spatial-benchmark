@@ -147,6 +147,116 @@ function buildQuestionScene(q) {
   const catColor = data?.question_types?.find(t => t.id === q.type)?.color || '#8aba1a';
   const catColorHex = parseInt(catColor.replace('#', ''), 16);
 
+  // If question has a scene definition, render it instead of generic type vis
+  if (q.scene?.objects?.length) {
+    const sc = q.scene;
+    // Position camera to see the scene
+    if (sc.camera) {
+      camera.position.set(sc.camera[0], sc.camera[1], sc.camera[2]);
+      controls.target.set(sc.target?.[0]||0, sc.target?.[1]||0, sc.target?.[2]||0);
+    }
+    // Render ground plane
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: sceneColor(0x1e3a0f, 0xd0d8c8),
+      transparent: true, opacity: 0.3, side: THREE.DoubleSide,
+    });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.01;
+    scene.add(ground);
+    // Render each object
+    sc.objects.forEach(obj => {
+      const p = obj.position || [0,0,0];
+      const r = obj.rotation || [0,0,0];
+      const color = parseInt((obj.color || '#8aba1a').replace('#',''), 16);
+      let mesh;
+      switch (obj.type) {
+        case 'box': {
+          const s = obj.size || [0.5,0.5,0.5];
+          mesh = new THREE.Mesh(new THREE.BoxGeometry(s[0], s[1], s[2]),
+            new THREE.MeshStandardMaterial({ color, transparent: obj.opacity ?? true, opacity: obj.opacity ?? 0.85 }));
+          break;
+        }
+        case 'sphere': {
+          const radius = obj.size || 0.3;
+          mesh = new THREE.Mesh(new THREE.SphereGeometry(typeof radius === 'number' ? radius : 0.3, 16, 16),
+            new THREE.MeshStandardMaterial({ color, transparent: true, opacity: obj.opacity ?? 0.85 }));
+          break;
+        }
+        case 'cylinder': {
+          const s = obj.size || [0.3, 0.5];
+          const radiusTop = typeof s === 'number' ? s : (s[0] || 0.3);
+          const radiusBot = typeof s === 'number' ? s : (s[1] || radiusTop);
+          const height = typeof s === 'number' ? 0.5 : (s[2] || 0.5);
+          mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBot, height, 16),
+            new THREE.MeshStandardMaterial({ color, transparent: true, opacity: obj.opacity ?? 0.85 }));
+          break;
+        }
+        case 'plane': {
+          const s = obj.size || [1,1];
+          mesh = new THREE.Mesh(new THREE.PlaneGeometry(s[0], s[1]),
+            new THREE.MeshStandardMaterial({ color, transparent: true, opacity: obj.opacity ?? 0.4, side: THREE.DoubleSide }));
+          break;
+        }
+        case 'cone': {
+          const s = obj.size || [0.3, 0.5];
+          const rad = typeof s === 'number' ? s : s[0];
+          const ht = typeof s === 'number' ? 0.5 : (s[1] || 0.5);
+          mesh = new THREE.Mesh(new THREE.ConeGeometry(rad, ht, 16),
+            new THREE.MeshStandardMaterial({ color, transparent: true, opacity: obj.opacity ?? 0.85 }));
+          break;
+        }
+        case 'arrow': {
+          const dir = new THREE.Vector3(obj.direction?.[0]||0, obj.direction?.[1]||1, obj.direction?.[2]||0).normalize();
+          const len = obj.size || 1;
+          new THREE.ArrowHelper(dir, new THREE.Vector3(p[0],p[1],p[2]), len, color, 0.2, 0.1);
+          return; // ArrowHelper already adds to scene
+        }
+        default: return;
+      }
+      if (mesh) {
+        mesh.position.set(p[0], p[1], p[2]);
+        mesh.rotation.set(r[0] * Math.PI/180, r[1] * Math.PI/180, r[2] * Math.PI/180);
+        scene.add(mesh);
+        // Add label line
+        if (obj.label) {
+          const labelDiv = document.createElement('div');
+          labelDiv.textContent = obj.label;
+          labelDiv.style.cssText = `position:absolute;font-family:var(--font-mono);font-size:8px;color:var(--text-dim);pointer-events:none;white-space:nowrap`;
+          // Canvas text would be better but this is a start - skip for now
+        }
+      }
+    });
+    // Axis helper
+    new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0,0,0), 1.5, 0xff4444, 0.15, 0.08);
+    new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 1.5, 0x44ff44, 0.15, 0.08);
+    new THREE.ArrowHelper(new THREE.Vector3(0,0,1), new THREE.Vector3(0,0,0), 1.5, 0x4488ff, 0.15, 0.08);
+
+    function animScene() {
+      requestAnimationFrame(animScene);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animScene();
+    return {
+      renderer, camera, controls, scene,
+      mount(el) {
+        el.classList.remove('q-3d-placeholder');
+        el.classList.add('q-3d-container');
+        el.innerHTML = '';
+        el.appendChild(renderer.domElement);
+        const w = el.clientWidth || 560, h = el.clientHeight || 280;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        new ResizeObserver(() => {
+          const cw = el.clientWidth, ch = el.clientHeight;
+          if (cw > 0 && ch > 0) { camera.aspect = cw/ch; camera.updateProjectionMatrix(); renderer.setSize(cw, ch); }
+        }).observe(el);
+      },
+    };
+  }
+
   switch (q.type) {
     case 'coordinate_math':
     case 'vector_methods':
