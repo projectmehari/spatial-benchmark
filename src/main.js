@@ -542,6 +542,11 @@ function renderCategory(catId) {
   container.querySelectorAll('.q-item.open .q-3d-placeholder').forEach(el => {
     const qid = el.getAttribute('data-qid3d');
     const q = cat.questions.find(x => x.id === qid);
+    window.__dbg = window.__dbg || {};
+    window.__dbg.lastQid = qid;
+    window.__dbg.qFound = !!q;
+    window.__dbg.catId = catId;
+    window.__dbg.qCount = cat.questions.length;
     if (q) {
       const vis = buildQuestionScene(q);
       const parent = el;
