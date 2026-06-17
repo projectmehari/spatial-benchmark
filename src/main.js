@@ -133,13 +133,15 @@ function buildQuestionScene(q) {
   controls.enableZoom = true;
   controls.target.set(0, 0, 0);
 
-  const grid = new THREE.GridHelper(8, 8, 0x1e3a0f, 0x1a2a0a);
+  function sceneColor(dark, light) { return isLight() ? light : dark; }
+
+  const grid = new THREE.GridHelper(8, 8, sceneColor(0x1e3a0f, 0xb0b8a0), sceneColor(0x1a2a0a, 0xd0d8c8));
   grid.position.y = -0.01;
   scene.add(grid);
   const light = new THREE.DirectionalLight(0xffffff, 1);
   light.position.set(5, 10, 7);
   scene.add(light);
-  scene.add(new THREE.AmbientLight(0x2a4a1a, 0.6));
+  scene.add(new THREE.AmbientLight(sceneColor(0x2a4a1a, 0xd0d0c0), 0.6));
 
   const data = dataOf();
   const catColor = data?.question_types?.find(t => t.id === q.type)?.color || '#8aba1a';
