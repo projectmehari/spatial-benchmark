@@ -61,6 +61,7 @@ function initBackground() {
   // Grid
   const gridHelper = new THREE.GridHelper(14, 14, gridColor(), gridColor());
   gridHelper.position.y = -2;
+  gridHelper.name = 'bg-grid';
   scene.add(gridHelper);
 
   // Wireframe icosahedron
@@ -80,7 +81,13 @@ function initBackground() {
   window.__updateBgTheme = () => {
     const light = document.body.getAttribute('data-theme') === 'light';
     stars.material.opacity = light ? 0.15 : 0.6;
-    gridHelper.setColors(gridColor(), gridColor());
+    // Replace grid with new colors
+    const oldGrid = scene.getObjectByName('bg-grid');
+    if (oldGrid) { scene.remove(oldGrid); oldGrid.dispose?.(); }
+    const newGrid = new THREE.GridHelper(14, 14, gridColor(), gridColor());
+    newGrid.position.y = -2;
+    newGrid.name = 'bg-grid';
+    scene.add(newGrid);
     ico.material.color.setHex(icoColor());
   };
 
