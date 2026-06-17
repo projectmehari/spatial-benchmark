@@ -522,7 +522,7 @@ function renderApp() {
             <span class="sub-step-text">Deploy on Vercel — the tab appears automatically</span>
           </div>
         </div>
-        <p class="subscribe-text">No JavaScript edits needed. Just match the schema: <code>models</code>, <code>question_types</code>, <code>categories</code> with <code>questions</code>. See <code>src/benchmarks/snap-spatial.json</code> for the format.</p>
+        <p class="subscribe-text">No JavaScript edits needed. Just match the schema: <code>models</code>, <code>question_types</code>, <code>categories</code> with <code>questions</code>. See any file in <code>src/benchmarks/</code> for the format.</p>
         <div class="subscribe-actions">
           <a class="sub-btn sub-btn-primary" href="https://github.com/projectmehari/spatial-benchmark" target="_blank">Fork on GitHub →</a>
           <a class="sub-btn sub-btn-secondary" href="https://github.com/projectmehari/spatial-benchmark/tree/main/src/benchmarks" target="_blank">View benchmark files ↗</a>
