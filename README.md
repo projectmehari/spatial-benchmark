@@ -1,10 +1,10 @@
-# Spatial Benchmark Template
+# Benchmark Explorer Template
 
-**Interactive 3D visualization for spatial intelligence benchmarks.**
+**Interactive 3D visualization for AI benchmarks.**
 
-Fork this repo to turn your benchmark dataset into an interactive exploration with per-question Three.js visualizations, category accuracy matrices, leaderboards, and model comparison — no coding required.
+Fork this repo to turn any benchmark dataset into an interactive exploration — per-question Three.js visualizations, category accuracy matrices, model leaderboards, and a forkable template. Drop a JSON file, deploy, and your benchmark gets its own tab.
 
-Live instance: [spatial-index.xyz/benchmark](https://spatial-index.xyz/benchmark)
+Live instance: [spatial-index.xyz](https://spatial-index.xyz)
 
 ## Quick Start
 
@@ -17,55 +17,50 @@ npm run dev
 
 Then open http://localhost:3000.
 
-## How to Add Your Own Benchmark
+## How to Add a Benchmark
 
 ### One file, no code
 
 1. **Fork** this repo
 2. **Add a `.json` file** to `src/benchmarks/`
-3. **Deploy** on Vercel — the tab appears automatically
+3. **Deploy** on Vercel — a tab appears automatically
 
-That's it. `import.meta.glob` auto-discovers every JSON file in `src/benchmarks/` and creates a tab for it. No JavaScript edits needed.
+`import.meta.glob` auto-discovers every JSON file in `src/benchmarks/` and creates a tab. No JavaScript edits needed.
 
-### Benchmark JSON Schema
+### JSON Schema
 
 ```jsonc
 {
   "name": "Your Benchmark Name",
-  "short_label": "Short Tab Label",
+  "short_label": "Tab Label",
   "paper": "https://link-to-your-paper",
-  "paper_title": "Your Paper Title",
   "author": "Your Name / Lab",
-  "description": "A brief summary of what this benchmark tests.",
-  "note": "Optional: key insight about results (shown below description).",
-
-  "question_types": [
-    // Define your question categories with colors
-    { "id": "my-category", "label": "My Category", "color": "#ff6600", "count": 15 }
-  ],
+  "description": "Summary of what this benchmark tests.",
 
   "models": [
-    // List models you evaluated, sorted by performance
-    { "id": "my-model", "name": "My Model v1", "overall": 85.0, "overall_raw": "17/20" }
+    { "id": "my-model", "name": "My Model", "overall": 85.0, "overall_raw": "85%" }
+  ],
+
+  "question_types": [
+    { "id": "my-type", "label": "My Type", "color": "#ff6600", "count": 15 }
   ],
 
   "categories": [
     {
       "id": "my-category",
       "name": "My Category",
-      "description": "Optional: description of what this category tests.",
       "questions": [
         {
           "id": "q1",
           "index": 1,
-          "question": "Your question text here...",
-          "type": "my-category",  // Must match a question_types id
-          "answer_format": "JSON [x,y,z]",
-          "answer": "[1, 2, 3]",
+          "question": "Your question...",
+          "type": "my-type",
+          "answer_format": "Text",
+          "answer": "Expected answer",
           "difficulty": "medium",
+          "scene": { /* optional 3D scene, see below */ },
           "results": {
-            "my-model": { "correct": true },
-            "other-model": { "correct": false, "notes": "sign error" }
+            "my-model": { "correct": true }
           }
         }
       ]
@@ -74,69 +69,70 @@ That's it. `import.meta.glob` auto-discovers every JSON file in `src/benchmarks/
 }
 ```
 
-### Question Types (3D Visualizations)
+### 3D Scene Support
 
-Each question's `type` field maps to a pre-built Three.js visualization. The template provides these visualization types:
+Each question can optionally define a **custom 3D scene** using the `scene` field:
 
-| Type | 3D Visualization | Best For |
-|------|-----------------|----------|
-| `coordinate_math`, `vector_methods`, `absolute_location`, `tile_query`, `absolute_orientation`, `relative` | 3D coordinate axes + sample points | Point positions, distances, spatial queries |
-| `transformations`, `orientation` | Dual coordinate frames (local/world) | Rotations, Euler angles, local-to-world |
-| `constraint_satisfaction`, `height`, `location` | Bounding box with packed objects | Packing, non-overlap, containment |
-| `spatial_arrangement`, `multi_object` | 2D grid layout with positioned items | Layout, arrangement, multi-object |
-| `relational_topological` | Graph with nodes + edges | Occlusion, relations, topology |
-| `hierarchical_structuring` | Tree structure with parent-child links | Scene graphs, hierarchies |
-| `instruction_following`, `commonsense` | Film strip / timeline frames | Video instruction evaluation |
-| `physics_adherence` | Physics simulation visual | Physical law adherence |
-
-**New visualization types** can be added by extending the `switch (q.type)` block in `src/main.js`. The mapping is flexible — multiple types can share the same visualization.
-
-### Custom Visualizations
-
-**One-click Vercel deploy:**
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR_USER/spatial-benchmark)
-
-Or manually:
-
-```bash
-npm run build    # outputs to dist/
-vercel --prod    # or vercel deploy
-```
-
-## Custom Visualizations
-
-To add a custom question type visualization:
-
-1. Add the type to `question_types` in `benchmark-data.json`
-2. In `src/main.js`, add a new `case` to the `switch (q.type)` block inside `buildQuestionScene()`
-
-Example:
-
-```javascript
-case 'my_custom_type': {
-  // Your Three.js code here
-  const mesh = new THREE.Mesh(
-    new THREE.TorusKnotGeometry(1, 0.3, 64, 16),
-    new THREE.MeshStandardMaterial({ color: 0x8aba1a })
-  );
-  scene.add(mesh);
-  break;
+```jsonc
+"scene": {
+  "camera": [0, 2, 6],
+  "target": [0, 0, 0],
+  "objects": [
+    {
+      "type": "box",
+      "position": [0, 0.25, 0],
+      "size": [1.8, 0.5, 1],
+      "color": "#8B4513",
+      "label": "Desk"
+    },
+    {
+      "type": "sphere",
+      "position": [1.5, 2.5, 0],
+      "size": 0.3,
+      "color": "#f1c40f"
+    }
+  ]
 }
 ```
+
+**Supported object types:** `box`, `sphere`, `cylinder`, `cone`, `plane`, `arrow`
+
+Without a `scene` field, the question falls back to a type-based generic visualization (axes, grid, sample points).
+
+### Visualization Type Mapping
+
+Questions without custom scenes use the `type` field to pick a generic 3D view:
+
+| Type | Visualization |
+|------|--------------|
+| `coordinate_math`, `vector_methods`, `absolute_location`, `tile_query`, `absolute_orientation`, `relative` | 3D axes + sample points |
+| `transformations`, `orientation` | Dual coordinate frames |
+| `constraint_satisfaction`, `height`, `location` | Bounding box + packed objects |
+| `spatial_arrangement`, `multi_object` | 2D grid layout |
+| `relational_topological` | Graph nodes + edges |
+| `hierarchical_structuring` | Tree structure |
+| `instruction_following`, `commonsense` | Film strip frames |
+| `physics_adherence` | Physics simulation |
+
+Add new types by extending the `switch (q.type)` block in `src/main.js`.
+
+## Deploy
+
+```bash
+npm run build
+vercel --prod
+```
+
+Or use the Vercel deploy button after forking.
 
 ## Project Structure
 
 ```
 spatial-benchmark/
 ├── src/
-│   ├── benchmarks/          ← YOUR DATA HERE — drop .json files
-│   │   ├── snap-spatial.json
-│   │   ├── world-model-bench.json
-│   │   ├── 3dsrbench.json
-│   │   └── snorkel-spatial.json
-│   └── main.js              ← App logic + visualization components
-├── index.html               ← Page shell
+│   ├── benchmarks/     ← Drop your JSON files here
+│   └── main.js         ← App + Three.js visualizations
+├── index.html
 ├── package.json
 ├── vite.config.js
 ├── vercel.json
@@ -145,4 +141,4 @@ spatial-benchmark/
 
 ## License
 
-MIT — use freely, fork freely, cite the original [Snap Spatial Benchmark](https://eng.snap.com/spatial_intelligence) if you use their data.
+MIT — use freely, fork freely.
