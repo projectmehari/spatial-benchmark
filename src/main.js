@@ -654,9 +654,11 @@ function renderCategory(catId) {
       const qid = el.closest('.q-item').dataset.qid;
       state.openQuestion = state.openQuestion === qid ? null : qid;
       renderCategory(catId);
-      // After re-render, grab the placeholder directly and build
+      window.__clickDebug = { catId, stateOpen: state.openQuestion };
       if (state.openQuestion) {
-        const ph = container.querySelector(`.q-item.open .q-3d-placeholder[data-qid3d="${state.openQuestion}"]`);
+        const ph = document.querySelector(`#category-content .q-item.open .q-3d-placeholder[data-qid3d="${state.openQuestion}"]`);
+        window.__clickDebug.phFound = !!ph;
+        window.__clickDebug.qid = state.openQuestion;
         if (ph) {
           const q = cat.questions.find(x => x.id === state.openQuestion);
           if (q) {
