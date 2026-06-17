@@ -654,35 +654,27 @@ function renderCategory(catId) {
       const qid = el.closest('.q-item').dataset.qid;
       state.openQuestion = state.openQuestion === qid ? null : qid;
       renderCategory(catId);
-    });
-  });
-
-  // Build 3D scenes for open questions
-  setTimeout(() => {
-    const phs = container.querySelectorAll('.q-item.open .q-3d-placeholder');
-    phs.forEach(el => {
-      const qid = el.getAttribute('data-qid3d');
-      const q = cat.questions.find(x => x.id === qid);
-      if (q) {
-        const vis = buildQuestionScene(q);
-        const parent = el;
-        parent.classList.remove('q-3d-placeholder');
-        parent.classList.add('q-3d-container');
-        parent.innerHTML = '';
-        const w = parent.clientWidth || 560;
-        const h = parent.clientHeight || 280;
-        vis.camera.aspect = w / h;
-        vis.camera.updateProjectionMatrix();
-        vis.renderer.setSize(w, h);
-        parent.appendChild(vis.renderer.domElement);
-        new ResizeObserver(() => {
-          const cw = parent.clientWidth, ch = parent.clientHeight;
-          if (cw > 0 && ch > 0) {
-            vis.camera.aspect = cw / ch;
+      // After re-render, grab the placeholder directly and build
+      if (state.openQuestion) {
+        const ph = container.querySelector(`.q-item.open .q-3d-placeholder[data-qid3d="${state.openQuestion}"]`);
+        if (ph) {
+          const q = cat.questions.find(x => x.id === state.openQuestion);
+          if (q) {
+            const vis = buildQuestionScene(q);
+            ph.classList.remove('q-3d-placeholder');
+            ph.classList.add('q-3d-container');
+            ph.innerHTML = '';
+            const w = ph.clientWidth || 560, h = ph.clientHeight || 280;
+            vis.camera.aspect = w / h;
             vis.camera.updateProjectionMatrix();
-            vis.renderer.setSize(cw, ch);
+            vis.renderer.setSize(w, h);
+            ph.appendChild(vis.renderer.domElement);
+            new ResizeObserver(() => {
+              const cw = ph.clientWidth, ch = ph.clientHeight;
+              if (cw > 0 && ch > 0) { vis.camera.aspect = cw/ch; vis.camera.updateProjectionMatrix(); vis.renderer.setSize(cw, ch); }
+            }).observe(ph);
           }
-        }).observe(parent);
+        }
       }
     });
   });
