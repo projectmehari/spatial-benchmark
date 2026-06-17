@@ -109,30 +109,17 @@ function initBackground() {
 
 /* ── Build 3D Vis for a Question ── */
 function buildQuestionScene(q) {
-  const container = document.createElement('div');
-  container.className = 'q-3d-container';
-
-  // Use a hidden offscreen parent to get container dimensions,
-  // with fallbacks in case layout isn't available
-  const tempParent = document.createElement('div');
-  tempParent.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:560px;height:280px';
-  document.body.appendChild(tempParent);
-  tempParent.appendChild(container);
-
-  const w = container.clientWidth || 560;
-  const h = container.clientHeight || 280;
+  const isLight = () => document.body.getAttribute('data-theme') === 'light';
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, w / h || 2, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(50, 2, 0.1, 100);
   camera.position.set(5, 4, 6);
   camera.lookAt(0, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setSize(w, h);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
-  container.appendChild(renderer.domElement);
-  document.body.removeChild(tempParent);
+  renderer.setSize(1, 1);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -298,19 +285,35 @@ function buildQuestionScene(q) {
   }
   animate();
 
-  // Resize
-  const resizeObserver = new ResizeObserver(() => {
-    const w = container.clientWidth;
-    const h = container.clientHeight;
-    if (w > 0 && h > 0) {
+  // Return an object we can mount into a placeholder
+  return {
+    renderer,
+    camera,
+    controls,
+    scene,
+    mount(el) {
+      el.classList.remove('q-3d-placeholder');
+      el.classList.add('q-3d-container');
+      el.innerHTML = '';
+      el.appendChild(renderer.domElement);
+      const w = el.clientWidth || 560;
+      const h = el.clientHeight || 280;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-    }
-  });
-  resizeObserver.observe(container);
-
-  return container;
+      // Observe for future resizes
+      const ro = new ResizeObserver(() => {
+        const cw = el.clientWidth;
+        const ch = el.clientHeight;
+        if (cw > 0 && ch > 0) {
+          camera.aspect = cw / ch;
+          camera.updateProjectionMatrix();
+          renderer.setSize(cw, ch);
+        }
+      });
+      ro.observe(el);
+    },
+  };
 }
 
 /* ── Render App ── */
@@ -540,8 +543,8 @@ function renderCategory(catId) {
     const qid = el.dataset.qid3d;
     const q = cat.questions.find(x => x.id === qid);
     if (q) {
-      const visContainer = buildQuestionScene(q);
-      el.parentNode.replaceChild(visContainer, el);
+      const vis = buildQuestionScene(q);
+      vis.mount(el);
     }
   });
 }
