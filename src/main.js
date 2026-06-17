@@ -109,6 +109,7 @@ function initBackground() {
 
 /* ── Build 3D Vis for a Question ── */
 function buildQuestionScene(q) {
+  window.__sceneBuilt = (window.__sceneBuilt || 0) + 1;
   const isLight = () => document.body.getAttribute('data-theme') === 'light';
 
   const scene = new THREE.Scene();
@@ -292,6 +293,7 @@ function buildQuestionScene(q) {
     controls,
     scene,
     mount(el) {
+      window.__sceneCount = (window.__sceneCount || 0) + 1;
       el.classList.remove('q-3d-placeholder');
       el.classList.add('q-3d-container');
       el.innerHTML = '';
@@ -539,6 +541,9 @@ function renderCategory(catId) {
   });
 
   // Build 3D scenes for open questions
+  window.__renderCount = (window.__renderCount || 0) + 1;
+  const phCount = container.querySelectorAll('.q-3d-placeholder').length;
+  window.__phFound = phCount;
   container.querySelectorAll('.q-3d-placeholder').forEach(el => {
     const qid = el.dataset.qid3d;
     const q = cat.questions.find(x => x.id === qid);
