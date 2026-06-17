@@ -657,31 +657,33 @@ function renderCategory(catId) {
     });
   });
 
-  // Build 3D scenes for open questions
-  container.querySelectorAll('.q-item.open .q-3d-placeholder').forEach(el => {
-    const qid = el.getAttribute('data-qid3d');
-    const q = cat.questions.find(x => x.id === qid);
-    if (q) {
-      const vis = buildQuestionScene(q);
-      const parent = el;
-      parent.classList.remove('q-3d-placeholder');
-      parent.classList.add('q-3d-container');
-      parent.innerHTML = '';
-      const w = parent.clientWidth || 560;
-      const h = parent.clientHeight || 280;
-      vis.camera.aspect = w / h;
-      vis.camera.updateProjectionMatrix();
-      vis.renderer.setSize(w, h);
-      parent.appendChild(vis.renderer.domElement);
-      new ResizeObserver(() => {
-        const cw = parent.clientWidth, ch = parent.clientHeight;
-        if (cw > 0 && ch > 0) {
-          vis.camera.aspect = cw / ch;
-          vis.camera.updateProjectionMatrix();
-          vis.renderer.setSize(cw, ch);
-        }
-      }).observe(parent);
-    }
+  // Build 3D scenes for open questions — delay to let DOM settle on re-render
+  requestAnimationFrame(() => {
+    container.querySelectorAll('.q-item.open .q-3d-placeholder').forEach(el => {
+      const qid = el.getAttribute('data-qid3d');
+      const q = cat.questions.find(x => x.id === qid);
+      if (q) {
+        const vis = buildQuestionScene(q);
+        const parent = el;
+        parent.classList.remove('q-3d-placeholder');
+        parent.classList.add('q-3d-container');
+        parent.innerHTML = '';
+        const w = parent.clientWidth || 560;
+        const h = parent.clientHeight || 280;
+        vis.camera.aspect = w / h;
+        vis.camera.updateProjectionMatrix();
+        vis.renderer.setSize(w, h);
+        parent.appendChild(vis.renderer.domElement);
+        new ResizeObserver(() => {
+          const cw = parent.clientWidth, ch = parent.clientHeight;
+          if (cw > 0 && ch > 0) {
+            vis.camera.aspect = cw / ch;
+            vis.camera.updateProjectionMatrix();
+            vis.renderer.setSize(cw, ch);
+          }
+        }).observe(parent);
+      }
+    });
   });
 }
 
