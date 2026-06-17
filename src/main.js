@@ -505,7 +505,7 @@ function renderCategory(catId) {
         </div>
         <div class="q-detail">
           <div class="q-detail-grid">
-            <div class="q-3d-placeholder" data-qid-3d="${q.id}"></div>
+            <div class="q-3d-placeholder" data-qid3d="${q.id}"></div>
             <div class="q-info">
               <div><strong>Format:</strong> ${q.answer_format || 'Text'}</div>
               ${q.description ? `<div style="margin-top:8px"><strong>About:</strong> ${q.description}</div>` : ''}
